@@ -1,0 +1,277 @@
+// src/app/features/donations/donation-form/donation-form.component.scss
+
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ════════════════════════════════════════════════════════════
+// SHARED PLACEHOLDERS
+// ════════════════════════════════════════════════════════════
+%action-btn-base {
+  @include button-base;
+  padding-inline: $spacing-xl;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE WRAPPER — centred form body (rule 8)
+// ════════════════════════════════════════════════════════════
+.donation-form {
+  padding: var(--spacing-md);
+
+  @include sm-up {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  @include md-up {
+    max-width: 640px;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE HEADER
+// ════════════════════════════════════════════════════════════
+.page-header {
+  margin-block-end: var(--spacing-lg);
+
+  h1 {
+    font-size: 1.375rem; // 22px mobile
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0;
+
+    @include sm-up {
+      font-size: 1.625rem; // 26px
+    }
+
+    @include md-up {
+      font-size: $font-size-display; // 32px
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// FORM CARD
+// ════════════════════════════════════════════════════════════
+.form-card {
+  @include card;
+  padding: var(--spacing-lg);
+
+  @include md-up {
+    padding: var(--spacing-xl);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// FORM GROUPS
+// ════════════════════════════════════════════════════════════
+.form-group {
+  margin-block-end: var(--spacing-lg);
+
+  label {
+    display: block;
+    margin-block-end: var(--spacing-sm);
+    color: var(--color-text-primary);
+    font-weight: 500;
+    font-size: var(--font-size-body);
+  }
+
+  input,
+  select,
+  textarea {
+    @include input-base;
+    font-size: 1rem; // 16px — prevent iOS zoom
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 1rem center; // RTL-safe: arrow on left side
+    padding-inline-start: 2.5rem;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    padding: var(--spacing-md);
+    // override input-base min-height for textarea
+    min-height: 100px;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// DONOR SEARCH RESULTS
+// ════════════════════════════════════════════════════════════
+.donor-select {
+  margin-block-start: var(--spacing-sm);
+  max-height: 300px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.donor-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  min-height: $touch-target-min;
+  cursor: pointer;
+  transition: background-color $transition-fast;
+  border-block-end: 1px solid var(--color-border);
+
+  &:last-child {
+    border-block-end: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: rgba($primary-color, 0.05);
+    }
+  }
+
+  &.selected {
+    background-color: rgba($primary-color, 0.1);
+
+    .material-icons {
+      color: var(--color-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}
+
+.donor-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.donor-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-block-end: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.donor-details {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: start;
+}
+
+// ════════════════════════════════════════════════════════════
+// ERROR MESSAGES
+// ════════════════════════════════════════════════════════════
+.error-message {
+  margin-block-start: var(--spacing-xs);
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+}
+
+// ════════════════════════════════════════════════════════════
+// FORM ACTIONS — sticky on mobile, static on sm+ (rule 7)
+// ════════════════════════════════════════════════════════════
+.form-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-block-start: var(--spacing-xl);
+  // Mobile: sticky bar stacked, cancel on top (column-reverse)
+  flex-direction: column-reverse;
+  position: sticky;
+  bottom: 0;
+  background: var(--color-bg-card);
+  padding-block: var(--spacing-md);
+  padding-block-end: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+  margin-inline: calc(-1 * var(--spacing-lg)); // bleed to card edges
+  padding-inline: var(--spacing-lg);
+  border-block-start: 1px solid var(--color-border);
+
+  @include sm-up {
+    position: static;
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-block: 0;
+    border-block-start: none;
+    max-width: 560px;
+    margin-inline-start: auto;
+  }
+
+  @include md-up {
+    max-width: 640px;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// BUTTONS
+// ════════════════════════════════════════════════════════════
+.button {
+  @extend %action-btn-base;
+  width: 100%; // full-width on mobile
+
+  @include sm-up {
+    width: auto;
+    min-width: 120px;
+  }
+}
+
+.button-cancel {
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-bg-subtle);
+    }
+  }
+}
+
+.button-submit {
+  background: var(--color-primary);
+  color: #fff;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-primary-dark);
+    }
+  }
+
+  &:disabled {
+    background: var(--color-gray);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// SPINNER — references global @keyframes spin (no redefinition)
+// ════════════════════════════════════════════════════════════
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-block-start-color: #fff;
+  animation: spin 0.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1.5s;
+  }
+}

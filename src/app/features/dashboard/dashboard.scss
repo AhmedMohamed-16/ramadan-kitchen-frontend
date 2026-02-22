@@ -1,0 +1,394 @@
+@import '../../../variables';
+@import '../../../mixins';
+
+// ─────────────────────────────────────────
+// DASHBOARD CONTAINER
+// Mobile: full width with comfortable padding
+// Desktop: centred, capped at 1200px
+// ─────────────────────────────────────────
+.dashboard-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: $spacing-md;
+
+  @include md-up {
+    padding: $spacing-lg;
+  }
+}
+
+// ─────────────────────────────────────────
+// HEADER
+// Mobile: stacked column; md+: row with space-between
+// ─────────────────────────────────────────
+.dashboard-header {
+  @include card;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  @include sm-up {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: $spacing-lg;
+    margin-bottom: $spacing-lg;
+  }
+
+  @include md-up {
+    padding: $spacing-xl;
+  }
+}
+
+.header-content {
+  min-width: 0; // allow text to truncate inside flex
+}
+
+.dashboard-title {
+  // Scale up from mobile to desktop
+  font-size: 22px;
+  color: $primary-color;
+  margin: 0;
+
+  @include sm-up {
+    font-size: 26px;
+  }
+
+  @include md-up {
+    font-size: $font-size-display; // 32px
+  }
+}
+
+.header-subtitle {
+  color: $gray-color;
+  margin-top: $spacing-xs;
+  margin-bottom: 0;
+  font-size: $font-size-small;
+
+  @include sm-up {
+    font-size: $font-size-body;
+    margin-top: $spacing-sm;
+  }
+}
+
+// ─────────────────────────────────────────
+// DATE SELECTOR
+// Full width on mobile; auto-sized on larger screens
+// ─────────────────────────────────────────
+.date-selector {
+  width: 100%;
+
+  @include sm-up {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
+
+.date-input {
+  @include input-base;
+  // Override full-width from mixin on larger screens
+  min-height: $touch-target-min;
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+
+  @include sm-up {
+    width: auto;
+    min-width: 160px;
+    min-height: unset;
+    height: 44px;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+}
+
+// ─────────────────────────────────────────
+// DASHBOARD CONTENT
+// ─────────────────────────────────────────
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+
+  @include md-up {
+    gap: $spacing-lg;
+  }
+}
+
+// ─────────────────────────────────────────
+// QUICK ACTIONS
+// 1 column → 3 columns as space allows
+// ─────────────────────────────────────────
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-sm;
+
+  @include sm-up {
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-md;
+  }
+}
+
+.action-btn {
+  @include card;
+  @include touch-target;
+  border: none;
+  cursor: pointer;
+  padding: $spacing-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  font-family: inherit;
+  font-size: $font-size-body;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  // On mobile: left-aligned row feels more natural for tappable rows
+  justify-content: flex-start;
+
+  @include sm-up {
+    // On larger screens: centred card layout
+    justify-content: center;
+    flex-direction: column;
+    padding: $spacing-lg;
+    min-height: 100px;
+  }
+
+  .action-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+
+    @include sm-up {
+      font-size: 28px;
+    }
+  }
+
+  .action-label {
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.action-primary {
+  background: rgba($primary-color, 0.1);
+  color: $primary-color;
+}
+
+.action-secondary {
+  background: rgba($success-color, 0.1);
+  color: $success-color;
+}
+
+.action-tertiary {
+  background: rgba($warning-color, 0.1);
+  color: $warning-color;
+}
+
+// ─────────────────────────────────────────
+// STATS GRID
+// Single column → multi-column as viewport grows
+// ─────────────────────────────────────────
+.stats-grid {
+  display: grid;
+  gap: $spacing-md;
+  // Single column on mobile
+  grid-template-columns: 1fr;
+
+  @include md-up {
+    // Let sections flow into columns naturally; min 280px each
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: $spacing-lg;
+  }
+}
+
+// ─────────────────────────────────────────
+// STATS SECTION (card wrapper)
+// ─────────────────────────────────────────
+.stats-section {
+  @include card;
+  padding: $spacing-md;
+
+  @include md-up {
+    padding: $spacing-lg;
+  }
+}
+
+.section-title {
+  font-size: $font-size-body;
+  font-weight: 600;
+  margin-bottom: $spacing-md;
+  color: $gray-dark;
+
+  @include sm-up {
+    font-size: $font-size-heading;
+  }
+}
+
+// ─────────────────────────────────────────
+// STAT CARDS
+// ─────────────────────────────────────────
+.stat-card {
+  background: $gray-light;
+  border-radius: 10px;
+  padding: $spacing-sm $spacing-md;
+  // Vertical rhythm — last child needs no bottom margin
+  margin-bottom: $spacing-sm;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  @include md-up {
+    padding: $spacing-md;
+  }
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-xs;
+
+  @include sm-up {
+    margin-bottom: $spacing-sm;
+  }
+}
+
+.stat-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+
+  @include sm-up {
+    font-size: 20px;
+  }
+}
+
+.stat-label {
+  font-weight: 600;
+  color: $gray-dark;
+  font-size: $font-size-small;
+
+  @include sm-up {
+    font-size: $font-size-body;
+  }
+}
+
+.stat-values {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.stat-amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: $primary-color;
+  // Prevent long numbers from overflowing on tiny screens
+  word-break: break-all;
+
+  @include sm-up {
+    font-size: 20px;
+  }
+
+  @include md-up {
+    font-size: 22px;
+  }
+}
+
+.stat-count,
+.stat-status {
+  font-size: $font-size-small;
+  color: $gray-color;
+  white-space: nowrap;
+}
+
+.stat-indicator {
+  font-size: 18px;
+}
+
+// ─────────────────────────────────────────
+// STATE MODIFIERS
+// ─────────────────────────────────────────
+
+// Negative balance
+.balance-card.negative .stat-amount {
+  color: $danger-color;
+}
+
+// Distribution initialised
+.status-card.initialized {
+  background: rgba($success-color, 0.08);
+
+  .stat-label {
+    color: $success-color;
+  }
+}
+
+// ─────────────────────────────────────────
+// EMPTY STATE
+// ─────────────────────────────────────────
+.empty-state {
+  @include card;
+  text-align: center;
+  padding: $spacing-lg;
+  margin-top: $spacing-md;
+
+  @include md-up {
+    padding: $spacing-xl;
+    margin-top: $spacing-lg;
+  }
+
+  .empty-icon {
+    font-size: 36px;
+    margin-bottom: $spacing-md;
+
+    @include sm-up {
+      font-size: 48px;
+    }
+  }
+
+  h2 {
+    margin-bottom: $spacing-sm;
+    color: $gray-dark;
+    font-size: $font-size-body;
+
+    @include sm-up {
+      font-size: $font-size-heading;
+    }
+  }
+
+  p {
+    color: $gray-color;
+    margin-bottom: 0;
+    font-size: $font-size-small;
+
+    @include sm-up {
+      font-size: $font-size-body;
+    }
+  }
+}

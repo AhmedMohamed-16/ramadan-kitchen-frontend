@@ -1,0 +1,77 @@
+<div class="donor-form" dir="rtl">
+  <div class="page-header">
+    <h1>{{ isEditMode() ? 'تعديل بيانات المتبرع' : 'إضافة متبرع جديد' }}</h1>
+  </div>
+
+  <div class="form-card">
+    <form [formGroup]="donorForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="fullName">الاسم الكامل *</label>
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          placeholder="أدخل الاسم الكامل"
+          [class.error]="fullName?.invalid && fullName?.touched"
+          autofocus
+        />
+        <div class="error-message" *ngIf="fullName?.invalid && fullName?.touched">
+          <span *ngIf="fullName?.errors?.['required']">الاسم الكامل مطلوب</span>
+          <span *ngIf="fullName?.errors?.['maxlength']">يجب أن يكون الاسم أقل من 100 حرف</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">رقم الهاتف *</label>
+        <input
+          id="phone"
+          type="tel"
+          formControlName="phone"
+          placeholder="أدخل رقم الهاتف"
+          [class.error]="phone?.invalid && phone?.touched"
+        />
+        <div class="error-message" *ngIf="phone?.invalid && phone?.touched">
+          <span *ngIf="phone?.errors?.['required']">رقم الهاتف مطلوب</span>
+          <span *ngIf="phone?.errors?.['maxlength']">يجب أن يكون رقم الهاتف أقل من 20 رقم</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="locationId">الموقع *</label>
+        <select
+          id="locationId"
+          formControlName="locationId"
+          [class.error]="locationId?.invalid && locationId?.touched"
+        >
+          <option value="">اختر الموقع</option>
+          <option *ngFor="let location of locations()" [value]="location.id">
+            {{ location.name }}
+          </option>
+        </select>
+        <div class="error-message" *ngIf="locationId?.invalid && locationId?.touched">
+          <span *ngIf="locationId?.errors?.['required']">الموقع مطلوب</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">ملاحظات</label>
+        <textarea
+          id="notes"
+          formControlName="notes"
+          placeholder="أدخل أي ملاحظات إضافية (اختياري)"
+          rows="4"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="button button-cancel" (click)="onCancel()">
+          إلغاء
+        </button>
+        <button type="submit" class="button button-submit" [disabled]="loading()">
+          <span *ngIf="!loading()">{{ isEditMode() ? 'تحديث' : 'إنشاء' }}</span>
+          <span *ngIf="loading()" class="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

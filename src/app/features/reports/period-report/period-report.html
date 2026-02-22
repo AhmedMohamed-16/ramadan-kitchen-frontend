@@ -1,0 +1,196 @@
+<!-- src/app/features/reports/period-report/period-report.html -->
+
+<div class="period-report-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>تقرير الفترة الزمنية</h1>
+    <p class="subtitle">عرض ملخص الإحصائيات للفترة المختارة</p>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <!-- Date Range Inputs -->
+    <div class="date-range">
+      <div class="date-input-group">
+        <label for="startDate">تاريخ البداية</label>
+        <input id="startDate" type="date" class="date-input-field" [value]="startDate()"
+          (change)="startDate.set($any($event.target).value)" inputmode="none" autocomplete="off" dir="ltr" />
+      </div>
+
+      <div class="date-input-group">
+        <label for="endDate">تاريخ النهاية</label>
+        <input id="endDate" type="date" class="date-input-field" [value]="endDate()"
+          (change)="endDate.set($any($event.target).value)" inputmode="none" autocomplete="off" dir="ltr" />
+      </div>
+    </div>
+
+
+    <!-- Quick Range Buttons -->
+    <div class="quick-ranges">
+      <button type="button" class="btn btn-outline" (click)="setThisWeek()" [disabled]="loading()">
+        هذا الأسبوع
+      </button>
+      <button type="button" class="btn btn-outline" (click)="setThisMonth()" [disabled]="loading()">
+        هذا الشهر
+      </button>
+      <button type="button" class="btn btn-outline" (click)="setLastMonth()" [disabled]="loading()">
+        الشهر السابق
+      </button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-primary" (click)="loadReport()" [disabled]="loading() || !isValidRange()">
+        {{ loading() ? 'جاري التحميل...' : 'عرض التقرير' }}
+      </button>
+      <app-export-button [apiUrl]="exportUrl()" [filename]="exportFilename()" label="تصدير Excel"
+        tooltip="تصدير بيانات التقرير إلى ملف Excel" [showLabel]="true" [showIcon]="true"></app-export-button>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+    <div class="error-message">{{ errorMessage() }}</div>
+    }
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+  <app-loading-spinner></app-loading-spinner>
+  }
+
+  <!-- Report Content -->
+  @if (!loading() && report()) {
+  <div class="report-content">
+    <!-- Financial Summary Card -->
+    <div class="card financial-card">
+      <h3 class="card-title">📊 الملخص المالي</h3>
+      <div class="summary-grid">
+        <div class="stat-item">
+          <span class="stat-label">إجمالي التبرعات</span>
+          <span class="stat-value">{{
+            formatCurrency(report()!.financialSummary.totalDonations)
+            }}</span>
+          <span class="stat-count">{{
+            formatNumber(report()!.financialSummary.donationCount)
+            }}
+            تبرع</span>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">إجمالي المصروفات</span>
+          <span class="stat-value">{{
+            formatCurrency(report()!.financialSummary.totalExpenses)
+            }}</span>
+          <span class="stat-count">{{
+            formatNumber(report()!.financialSummary.expenseCount)
+            }}
+            مصروف</span>
+        </div>
+
+        <div class="stat-item balance" [class.positive]="report()!.financialSummary.remainingBalance >= 0">
+          <span class="stat-label">الرصيد المتبقي</span>
+          <span class="stat-value">{{
+            formatCurrency(report()!.financialSummary.remainingBalance)
+            }}</span>
+          <span class="stat-icon">
+            {{ report()!.financialSummary.remainingBalance >= 0 ? '✅' : '⚠️' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distribution Statistics Card -->
+    <div class="card distribution-card">
+      <h3 class="card-title">🍽️ إحصائيات التوزيع</h3>
+      <div class="summary-grid">
+        <div class="stat-item">
+          <span class="stat-label">أيام التوزيع</span>
+          <span class="stat-value">{{
+            formatNumber(report()!.distributionStatistics.totalDistributionDays)
+            }}</span>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">الوجبات المخططة</span>
+          <span class="stat-value">{{
+            formatNumber(report()!.distributionStatistics.totalPlannedMeals)
+            }}</span>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">الوجبات الموزعة</span>
+          <span class="stat-value">{{
+            formatNumber(report()!.distributionStatistics.totalDeliveredMeals)
+            }}</span>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">الوجبات الإضافية</span>
+          <span class="stat-value">{{
+            formatNumber(report()!.distributionStatistics.totalExtraMeals)
+            }}</span>
+        </div>
+
+        <div class="stat-item main-stat">
+          <span class="stat-label">إجمالي الوجبات الموزعة</span>
+          <span class="stat-value large">{{
+            formatNumber(report()!.distributionStatistics.totalMealsServed)
+            }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beneficiaries Activity Card -->
+    <div class="card beneficiaries-card">
+      <h3 class="card-title">
+        👥 المستفيدين ({{
+        formatNumber(report()!.beneficiaryActivity.uniqueBeneficiariesServed)
+        }})
+      </h3>
+
+      <!-- Top Beneficiaries Table -->
+      @if ((getSortedBeneficiaries() ?? []).length > 0) {
+      <div class="table-wrapper">
+        <table class="beneficiaries-table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>عدد مرات التوزيع</th>
+              <th>إجمالي الوجبات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (beneficiary of getSortedBeneficiaries(); track beneficiary.id) {
+            <tr>
+              <td class="beneficiary-name">{{ beneficiary.fullName }}</td>
+              <td class="beneficiary-phone">{{ beneficiary.phone }}</td>
+              <td class="times-served">{{
+                formatNumber(beneficiary.timesServed)
+                }}</td>
+              <td class="total-meals">{{
+                formatNumber(beneficiary.totalMeals)
+                }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <div class="empty-state">
+        <p>لا توجد بيانات للمستفيدين في هذه الفترة</p>
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && !report()) {
+  <div class="empty-state-large">
+    <div class="empty-icon">📋</div>
+    <h2>لم يتم تحميل التقرير</h2>
+    <p>اختر نطاق التاريخ واضغط عرض التقرير</p>
+  </div>
+  }
+</div>

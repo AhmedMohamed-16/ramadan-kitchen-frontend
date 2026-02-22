@@ -1,0 +1,95 @@
+<div class="donation-form" dir="rtl">
+  <div class="page-header">
+    <h1>تسجيل تبرع جديد</h1>
+  </div>
+
+  <div class="form-card">
+    <form [formGroup]="donationForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>المتبرع *</label>
+        <app-search-bar
+          placeholder="ابحث عن متبرع بالاسم أو رقم الهاتف..."
+          (searchChange)="onDonorSearch($event)"
+        ></app-search-bar>
+
+        <div class="donor-select" *ngIf="donors().length > 0">
+          <div
+            *ngFor="let donor of donors()"
+            class="donor-item"
+            [class.selected]="donorId?.value === donor.id"
+            (click)="onDonorSelect(donor.id)"
+          >
+            <div class="donor-info">
+              <div class="donor-name">{{ donor.fullName }}</div>
+              <div class="donor-details">{{ donor.phone }} • {{ donor.location.name }}</div>
+            </div>
+            <span class="material-icons" *ngIf="donorId?.value === donor.id">check_circle</span>
+          </div>
+        </div>
+
+        <div class="error-message" *ngIf="donorId?.invalid && donorId?.touched">
+          <span *ngIf="donorId?.errors?.['required']">يرجى اختيار متبرع من القائمة</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">المبلغ *</label>
+        <input
+          id="amount"
+          type="number"
+          formControlName="amount"
+          placeholder="أدخل قيمة التبرع"
+          step="0.01"
+          [class.error]="amount?.invalid && amount?.touched"
+        />
+        <div class="error-message" *ngIf="amount?.invalid && amount?.touched">
+          <span *ngIf="amount?.errors?.['required']">المبلغ مطلوب</span>
+          <span *ngIf="amount?.errors?.['min']">يجب أن يكون المبلغ أكبر من 0</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="date">التاريخ *</label>
+        <input
+          id="date"
+          type="date"
+          formControlName="date"
+          [class.error]="date?.invalid && date?.touched"  inputmode="none"   autocomplete="off"   dir="ltr"
+        />
+        <div class="error-message" *ngIf="date?.invalid && date?.touched">
+          <span *ngIf="date?.errors?.['required']">التاريخ مطلوب</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="paymentMethod">طريقة الدفع</label>
+        <select id="paymentMethod" formControlName="paymentMethod">
+          <option value="">اختر طريقة الدفع (اختياري)</option>
+          <option *ngFor="let method of paymentMethods" [value]="method.value">
+            {{ method.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">ملاحظات</label>
+        <textarea
+          id="notes"
+          formControlName="notes"
+          placeholder="أدخل أي ملاحظات إضافية (اختياري)"
+          rows="4"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="button button-cancel" (click)="onCancel()">
+          إلغاء
+        </button>
+        <button type="submit" class="button button-submit" [disabled]="loading()">
+          <span *ngIf="!loading()">تسجيل التبرع</span>
+          <span *ngIf="loading()" class="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

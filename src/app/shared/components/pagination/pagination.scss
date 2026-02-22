@@ -1,0 +1,93 @@
+@use '../../../../mixins' as *;
+
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background: white;
+  border-radius: var(--radius-sm);
+  margin-block-start: $spacing-md;
+
+  @include sm-up {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-lg;
+  }
+}
+
+.pagination-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  color: var(--color-text-primary);
+  font-size: $font-size-body;
+
+  @include sm-up {
+    justify-content: flex-start;
+  }
+}
+
+.total-items {
+  color: var(--color-text-secondary);
+  font-size: $font-size-small;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  gap: $spacing-sm;
+
+  @include sm-up {
+    justify-content: flex-end;
+  }
+}
+
+.pagination-button {
+  @include touch-target;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  background: white;
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color $transition-normal, color $transition-normal, background $transition-normal;
+  font-family: inherit;
+  font-size: 1rem;
+
+  .button-text {
+    display: none;
+
+    @include sm-up {
+      display: inline;
+    }
+  }
+
+  .material-icons {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: rgba($primary-color, 0.05);
+    }
+  }
+}

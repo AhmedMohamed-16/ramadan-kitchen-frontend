@@ -1,0 +1,77 @@
+<div class="donor-detail" *ngIf="!loading() && donor()" dir="rtl">
+  <div class="page-header">
+    <button class="back-button" (click)="onBack()">
+      <span class="material-icons" [class.flip-rtl]="true">arrow_forward</span>
+      <span>العودة إلى المتبرعين</span>
+    </button>
+  </div>
+
+  <div class="detail-card">
+    <div class="card-header">
+      <h1>{{ donor()?.fullName }}</h1>
+      <div class="actions" *ngIf="canEdit() || canDelete()">
+        <button
+          *ngIf="canEdit()"
+          class="action-button edit"
+          (click)="onEdit()"
+        >
+          <span class="material-icons">edit</span>
+          تعديل
+        </button>
+        <button
+          *ngIf="canDelete()"
+          class="action-button delete"
+          (click)="onDeleteClick()"
+        >
+          <span class="material-icons">delete</span>
+          حذف
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h2>معلومات الاتصال</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>رقم الهاتف</label>
+          <div class="value">
+            <a [href]="'tel:' + donor()?.phone">{{ donor()?.phone }}</a>
+          </div>
+        </div>
+        <div class="detail-item">
+          <label>الموقع</label>
+          <div class="value">{{ donor()?.location?.name }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section" *ngIf="donor()?.notes">
+      <h2>ملاحظات</h2>
+      <p class="notes">{{ donor()?.notes }}</p>
+    </div>
+
+    <div class="detail-section">
+      <h2>معلومات السجل</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>تاريخ الإنشاء</label>
+          <div class="value">{{ donor()?.createdAt | date:'yyyy-MM-dd HH:mm' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-container" *ngIf="loading()" dir="rtl">
+  <div class="spinner"></div>
+  <p>جاري تحميل تفاصيل المتبرع...</p>
+</div>
+
+<app-confirm-dialog
+  [show]="showDeleteDialog()"
+  [title]="'حذف متبرع'"
+  [message]="'هل أنت متأكد من رغبتك في حذف ' + donor()?.fullName + '؟ لا يمكن التراجع عن هذا الإجراء.'"
+  [confirmText]="'حذف'"
+  [cancelText]="'إلغاء'"
+  (confirmed)="onDeleteConfirm($event)"
+></app-confirm-dialog>

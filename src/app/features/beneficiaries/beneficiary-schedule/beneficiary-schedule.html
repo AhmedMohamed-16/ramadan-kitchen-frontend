@@ -1,0 +1,99 @@
+<!-- src/app/features/beneficiaries/beneficiary-schedule/beneficiary-schedule.component.html -->
+
+<!-- ── Page loading ──────────────────────────────────────────── -->
+<div *ngIf="pageLoading()" class="page-loading">
+  <app-loading-spinner />
+</div>
+
+<!-- ── Schedule page ─────────────────────────────────────────── -->
+<div *ngIf="!pageLoading()" class="schedule-page">
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <div class="schedule-header">
+    <button class="btn-back" (click)="onCancel()" aria-label="رجوع">
+      &#8594;
+    </button>
+    <div class="header-text">
+      <h1 class="page-title">جدول الاستحقاق</h1>
+      <p *ngIf="beneficiaryName()" class="beneficiary-name">
+        {{ beneficiaryName() }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Body ───────────────────────────────────────────────── -->
+  <div class="schedule-body">
+
+    <!-- Instruction -->
+    <p class="instruction">
+      اختر الأيام التي يستحق فيها المستفيد تلقي وجبات
+    </p>
+
+    <!-- Quick-select shortcuts -->
+    <div class="shortcuts">
+      <button class="shortcut-btn" (click)="selectAll()">
+        تحديد الكل
+      </button>
+      <button
+        class="shortcut-btn shortcut-btn--danger"
+        (click)="clearAll()"
+        [disabled]="selectedDays().size === 0"
+      >
+        إلغاء الكل
+      </button>
+    </div>
+
+    <!-- Day toggle buttons -->
+    <div class="days-grid" role="group" aria-label="أيام الاستحقاق">
+      <button
+        *ngFor="let day of days"
+        type="button"
+        class="day-btn"
+        [class.day-btn--selected]="isDaySelected(day.value)"
+        (click)="toggleDay(day.value)"
+        [attr.aria-pressed]="isDaySelected(day.value)"
+        [attr.aria-label]="day.label"
+      >
+        <span class="day-name">{{ day.label }}</span>
+        <span class="day-check" *ngIf="isDaySelected(day.value)">✓</span>
+      </button>
+    </div>
+
+    <!-- Summary of selected days -->
+    <div class="selection-summary" [class.selection-summary--empty]="selectedDays().size === 0">
+      <span class="summary-icon">📅</span>
+      <span class="summary-text">{{ selectedDaysLabel() }}</span>
+      <span *ngIf="selectedDays().size > 0" class="summary-count">
+        ({{ selectedDays().size }} / 7)
+      </span>
+    </div>
+
+    <!-- Validation warning -->
+    <div *ngIf="selectedDays().size === 0" class="validation-warning">
+      ⚠ يجب اختيار يوم واحد على الأقل
+    </div>
+
+  </div>
+
+  <!-- ── Sticky action bar ───────────────────────────────────── -->
+  <div class="action-bar">
+    <button
+      type="button"
+      class="btn-cancel"
+      (click)="onCancel()"
+      [disabled]="saving()"
+    >
+      إلغاء
+    </button>
+    <button
+      type="button"
+      class="btn-save"
+      (click)="onSave()"
+      [disabled]="saving() || !canSave()"
+    >
+      <span *ngIf="!saving()">حفظ الجدول</span>
+      <span *ngIf="saving()" class="btn-spinner">⟳ جارٍ الحفظ...</span>
+    </button>
+  </div>
+
+</div>

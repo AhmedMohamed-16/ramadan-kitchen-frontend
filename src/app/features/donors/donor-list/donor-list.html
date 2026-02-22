@@ -1,0 +1,46 @@
+<div class="donor-list" dir="rtl"> <div class="page-header">
+    <h1>قائمة المتبرعين</h1>
+    <button
+      *ngIf="canEdit()"
+      class="create-button"
+      (click)="onCreate()"
+    >
+      <span class="material-icons">add</span>
+      <span>متبرع جديد</span>
+    </button>
+  </div>
+
+  <div class="search-section">
+    <app-search-bar
+      placeholder="بحث بالاسم أو رقم الهاتف..."
+      (searchChange)="onSearch($event)"
+    ></app-search-bar>
+  </div>
+
+  <div class="content-card">
+    <app-table
+      [columns]="columns"
+      [data]="donors()"
+      [loading]="loading()"
+      (rowClick)="onRowClick($event)"
+      (actionClick)="onActionClick($event)"
+    ></app-table>
+  </div>
+
+  <app-pagination
+    *ngIf="totalPages() > 1"
+    [currentPage]="currentPage()"
+    [totalPages]="totalPages()"
+    [totalItems]="totalItems()"
+    (pageChange)="onPageChange($event)"
+  ></app-pagination>
+
+  <app-confirm-dialog
+    [show]="showDeleteDialog()"
+    [title]="'حذف متبرع'"
+    [message]="'هل أنت متأكد من رغبتك في حذف ' + donorToDelete()?.fullName + '؟ لا يمكن التراجع عن هذا الإجراء.'"
+    [confirmText]="'حذف'"
+    [cancelText]="'إلغاء'"
+    (confirmed)="onDeleteConfirm($event)"
+  ></app-confirm-dialog>
+</div>

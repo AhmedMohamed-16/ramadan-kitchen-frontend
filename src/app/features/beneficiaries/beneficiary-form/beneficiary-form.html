@@ -1,0 +1,121 @@
+<!-- src/app/features/beneficiaries/beneficiary-form/beneficiary-form.component.html -->
+
+<div *ngIf="pageLoading()" class="page-loading">
+  <app-loading-spinner />
+</div>
+
+<div *ngIf="!pageLoading()" class="form-page">
+
+  <!-- ── Header ───────────────────────────────────────────────── -->
+  <div class="form-header">
+    <button class="btn-back" (click)="onCancel()" aria-label="رجوع">&#8594;</button>
+    <h1 class="form-title">{{ pageTitle() }}</h1>
+  </div>
+
+  <!-- ── Form ─────────────────────────────────────────────────── -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-body" novalidate>
+
+    <!-- Full Name -->
+    <div class="field-group" [class.field-group--error]="isInvalid('fullName')">
+      <label class="field-label" for="fullName">
+        الاسم الكامل <span class="required-star">*</span>
+      </label>
+      <input id="fullName" type="text" class="field-input"
+        formControlName="fullName" placeholder="أدخل الاسم الكامل"
+        autocomplete="name" autofocus />
+      <span *ngIf="isInvalid('fullName')" class="field-error">{{ getError('fullName') }}</span>
+    </div>
+
+    <!-- Nick Name — جديد، اختياري -->
+    <div class="field-group">
+      <label class="field-label" for="nickName">اسم الشهرة (اختياري)</label>
+      <input id="nickName" type="text" class="field-input"
+        formControlName="nickName" placeholder="مثال: أبو علي" autocomplete="off" />
+    </div>
+
+    <!-- Phone -->
+    <div class="field-group" [class.field-group--error]="isInvalid('phone')">
+      <label class="field-label" for="phone">
+        رقم الهاتف <span class="required-star">*</span>
+      </label>
+      <input id="phone" type="tel" class="field-input"
+        formControlName="phone" placeholder="+201XXXXXXXXX"
+        autocomplete="tel" dir="ltr" />
+      <span *ngIf="isInvalid('phone')" class="field-error">{{ getError('phone') }}</span>
+    </div>
+
+    <!-- Location -->
+    <div class="field-group" [class.field-group--error]="isInvalid('locationId')">
+      <label class="field-label" for="locationId">
+        المنطقة <span class="required-star">*</span>
+      </label>
+      <select id="locationId" class="field-select"
+        formControlName="locationId" autocomplete="off" inputmode="none">
+        <option value="" disabled selected>اختر المنطقة</option>
+        <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+      </select>
+      <span *ngIf="isInvalid('locationId')" class="field-error">{{ getError('locationId') }}</span>
+    </div>
+
+    <!-- Number of Children -->
+    <div class="field-group" [class.field-group--error]="isInvalid('numberOfChildren')">
+      <label class="field-label" for="numberOfChildren">عدد الأطفال</label>
+      <input id="numberOfChildren" type="number" class="field-input"
+        formControlName="numberOfChildren" placeholder="0" min="0" inputmode="numeric" />
+      <span *ngIf="isInvalid('numberOfChildren')" class="field-error">{{ getError('numberOfChildren') }}</span>
+    </div>
+
+    <!-- Meal Type — بدل Need Level -->
+    <div class="field-group" [class.field-group--error]="isInvalid('mealType')">
+      <label class="field-label">
+        نوع الوجبة <span class="required-star">*</span>
+      </label>
+      <div class="meal-type-options">
+        <label *ngFor="let opt of mealTypeOptions"
+          class="meal-type-option"
+          [class.meal-type-option--selected]="form.get('mealType')?.value === opt.value">
+          <input type="radio" formControlName="mealType" [value]="opt.value" />
+          <span class="meal-type-label">{{ opt.label }}</span>
+          <span class="meal-type-desc">{{ opt.desc }}</span>
+        </label>
+      </div>
+      <span *ngIf="isInvalid('mealType')" class="field-error">{{ getError('mealType') }}</span>
+    </div>
+
+    <!-- تحذير تغيير النوع في وضع التعديل -->
+    <div *ngIf="showMealTypeWarning()" class="warning-banner">
+      ⚠️ تغيير النوع إلى "بيت" سيحذف جدول الأيام عند الحفظ.
+    </div>
+
+    <!-- Max Meals Per Day -->
+    <div class="field-group" [class.field-group--error]="isInvalid('maxMealsPerDay')">
+      <label class="field-label" for="maxMealsPerDay">
+        الحد الأقصى للوجبات اليومية <span class="required-star">*</span>
+      </label>
+      <input id="maxMealsPerDay" type="number" class="field-input"
+        formControlName="maxMealsPerDay" placeholder="1"
+        min="1" max="10" inputmode="numeric" />
+      <p class="field-hint">من 1 إلى 10 وجبات يومياً</p>
+      <span *ngIf="isInvalid('maxMealsPerDay')" class="field-error">{{ getError('maxMealsPerDay') }}</span>
+    </div>
+
+    <!-- رسالة HOME — إخفاء الجدول -->
+    <div *ngIf="isHome()" class="info-banner">
+      🏠 مستفيدو البيوت لا يحتاجون جدولاً — يتم تسجيل وجباتهم يدوياً من صفحة "وجبات البيوت".
+    </div>
+
+  </form>
+
+  <!-- ── Action Bar ────────────────────────────────────────────── -->
+  <div class="action-bar">
+    <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="loading()">
+      إلغاء
+    </button>
+    <button type="submit" class="btn-save" (click)="onSubmit()"
+      [disabled]="loading() || form.invalid">
+      <span *ngIf="!loading()">{{ submitLabel() }}</span>
+      <span *ngIf="loading()" class="btn-spinner">⟳ جارٍ الحفظ...</span>
+    </button>
+  </div>
+
+</div>

@@ -1,0 +1,132 @@
+<!-- src/app/features/expenses/expense-form/expense-form.component.html -->
+
+<!-- ── Page loading ─────────────────────────────────────────────── -->
+<div *ngIf="pageLoading()" class="page-loading">
+  <app-loading-spinner />
+</div>
+
+<!-- ── Form page ────────────────────────────────────────────────── -->
+<div *ngIf="!pageLoading()" class="form-page">
+
+  <!-- ── Header ───────────────────────────────────────────────── -->
+  <div class="form-header">
+    <button class="btn-back" (click)="onCancel()" aria-label="رجوع">
+      &#8594;
+    </button>
+    <h1 class="form-title">{{ pageTitle() }}</h1>
+  </div>
+
+  <!-- ── Form ─────────────────────────────────────────────────── -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-body" novalidate>
+
+    <!-- Date -->
+    <div class="field-group" [class.field-group--error]="isInvalid('date')">
+      <label class="field-label" for="date">
+        التاريخ <span class="required-star">*</span>
+      </label>
+      <input
+        id="date"
+        type="date"
+        class="field-input"
+        formControlName="date"
+        [max]="todayDate()"  inputmode="none"   autocomplete="off"   dir="ltr"
+      />
+      <span *ngIf="isInvalid('date')" class="field-error">
+        {{ getError('date') }}
+      </span>
+    </div>
+
+    <!-- Name -->
+    <div class="field-group" [class.field-group--error]="isInvalid('name')">
+      <label class="field-label" for="name">
+        الاسم <span class="required-star">*</span>
+      </label>
+      <input
+        id="name"
+        type="text"
+        class="field-input"
+        formControlName="name"
+        placeholder="مثال: شراء أرز"
+        autocomplete="off"
+        autofocus
+      />
+      <span *ngIf="isInvalid('name')" class="field-error">
+        {{ getError('name') }}
+      </span>
+    </div>
+
+    <!-- Category -->
+    <div class="field-group" [class.field-group--error]="isInvalid('category')">
+      <label class="field-label" for="category">
+        الفئة <span class="required-star">*</span>
+      </label>
+      <select id="category" class="field-select" formControlName="category">
+        <option *ngFor="let opt of categoryOptions" [value]="opt.value">
+          {{ opt.label }}
+        </option>
+      </select>
+      <span *ngIf="isInvalid('category')" class="field-error">
+        {{ getError('category') }}
+      </span>
+    </div>
+
+    <!-- Amount -->
+    <div class="field-group" [class.field-group--error]="isInvalid('amount')">
+      <label class="field-label" for="amount">
+        المبلغ (ج.م) <span class="required-star">*</span>
+      </label>
+      <input
+        id="amount"
+        type="number"
+        class="field-input field-input--amount"
+        formControlName="amount"
+        placeholder="0.00"
+        min="0.01"
+        max="1000000"
+        step="0.01"
+        inputmode="decimal"
+      />
+      <span *ngIf="isInvalid('amount')" class="field-error">
+        {{ getError('amount') }}
+      </span>
+    </div>
+
+    <!-- Description -->
+    <div class="field-group" [class.field-group--error]="isInvalid('description')">
+      <label class="field-label" for="description">الوصف (اختياري)</label>
+      <textarea
+        id="description"
+        class="field-textarea"
+        formControlName="description"
+        rows="3"
+        placeholder="أي تفاصيل إضافية..."
+      ></textarea>
+      <span *ngIf="isInvalid('description')" class="field-error">
+        {{ getError('description') }}
+      </span>
+    </div>
+
+  </form>
+
+  <!-- ── Bottom action bar ─────────────────────────────────────── -->
+  <div class="action-bar">
+    <button
+      type="button"
+      class="btn-cancel"
+      (click)="onCancel()"
+      [disabled]="loading()"
+    >
+      إلغاء
+    </button>
+    <button
+      type="submit"
+      class="btn-save"
+      (click)="onSubmit()"
+      [disabled]="loading() || form.invalid"
+    >
+      <span *ngIf="!loading()">{{ submitLabel() }}</span>
+      <span *ngIf="loading()" class="btn-spinner">⟳ جارٍ الحفظ...</span>
+    </button>
+  </div>
+
+</div>

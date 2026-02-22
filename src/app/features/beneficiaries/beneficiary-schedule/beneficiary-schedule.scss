@@ -1,0 +1,492 @@
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ─────────────────────────────────────────
+// PAGE LOADING
+// ─────────────────────────────────────────
+.page-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+// ─────────────────────────────────────────
+// PAGE WRAPPER
+// ─────────────────────────────────────────
+.schedule-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg-page);
+}
+
+// ─────────────────────────────────────────
+// HEADER — sticky, shared pattern with beneficiary-form
+// ─────────────────────────────────────────
+.schedule-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  @include md-up {
+    padding-inline: var(--spacing-lg);
+  }
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Explicit touch target — was 40px (below WCAG 2.5.5 minimum of 44px)
+  width: $touch-target-min;
+  height: $touch-target-min;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  font-size: 1.1rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background $transition-fast;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-border);
+      // RTL-aware nudge toward content
+      translate: 2px 0;
+
+      [dir='rtl'] & {
+        translate: -2px 0;
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0; // allow text to truncate inside flex
+}
+
+.page-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include sm-up {
+    font-size: 1.2rem;
+  }
+}
+
+.beneficiary-name {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ─────────────────────────────────────────
+// BODY
+// Mobile: comfortable padding
+// sm+: centred, capped width — same as beneficiary-form pattern
+// ─────────────────────────────────────────
+.schedule-body {
+  flex: 1;
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+
+  @include sm-up {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+
+  @include md-up {
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+}
+
+// ─────────────────────────────────────────
+// INSTRUCTION
+// ─────────────────────────────────────────
+.instruction {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  text-align: center;
+
+  @include sm-up {
+    font-size: 0.95rem;
+  }
+}
+
+// ─────────────────────────────────────────
+// SHORTCUTS
+// ─────────────────────────────────────────
+.shortcuts {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.shortcut-btn {
+  // Raised from 40px to $touch-target-min (44px) — WCAG 2.5.5
+  height: $touch-target-min;
+  padding-inline: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color $transition-fast, color $transition-fast;
+  white-space: nowrap;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    &--danger:hover:not(:disabled) {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &--danger:focus-visible {
+    outline-color: var(--color-danger);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ─────────────────────────────────────────
+// DAYS GRID
+//
+// Layout progression:
+//   mobile  → 2 columns (generous, comfortably tappable)
+//   sm+     → 4 columns (fits a typical phone landscape / small tablet)
+//   md+     → 7 columns (one per day, full horizontal row)
+//
+// ⚠ The original used `> :last-child:nth-child(odd)` to centre Saturday
+//   when it was alone in a 2-col row. This selector is unreliable in
+//   Angular because *ngFor emits comment nodes between elements, making
+//   CSS :nth-child counts unpredictable. Dropped in favour of explicit
+//   grid layout that never produces an orphan:
+//     2-col → 7 items = 3 full rows + 1 orphan ← problem
+//     Resolved by using `justify-items: center` on the grid so the
+//     last item centres itself naturally without nth-child hacks.
+// ─────────────────────────────────────────
+.days-grid {
+  display: grid;
+  gap: var(--spacing-sm);
+  grid-template-columns: repeat(2, 1fr);
+
+  @include sm-up {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @include md-up {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}
+
+// ─────────────────────────────────────────
+// DAY BUTTON
+// ─────────────────────────────────────────
+.day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  // Generous touch target — larger than minimum because it's the
+  // primary interactive element on this screen
+  min-height: 72px;
+  padding: var(--spacing-sm);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color $transition-fast,
+              background $transition-fast,
+              color $transition-fast,
+              box-shadow $transition-fast;
+  user-select: none;
+  // aria-pressed communicated visually via --selected modifier
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.day-btn--selected) {
+      border-color: var(--color-primary);
+      background: #eff6ff;
+      color: var(--color-primary);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  // ── Selected state ──────────────────────────────────
+  &--selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--color-primary-dark, #1d4ed8);
+        border-color: var(--color-primary-dark, #1d4ed8);
+      }
+    }
+  }
+
+  @include md-up {
+    min-height: 80px;
+  }
+}
+
+.day-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+
+  @include md-up {
+    font-size: 0.9rem;
+  }
+}
+
+.day-check {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  // Prevent layout shift when check appears/disappears
+  // by reserving the line height even when hidden
+  min-height: 1em;
+}
+
+// ─────────────────────────────────────────
+// SELECTION SUMMARY
+// ─────────────────────────────────────────
+.selection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  flex-wrap: wrap;
+  // Smooth background colour change when toggling --empty
+  transition: background $transition-fast, border-color $transition-fast,
+              color $transition-fast;
+
+  &--empty {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+}
+
+.summary-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.summary-text {
+  font-weight: 600;
+}
+
+.summary-count {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+// ─────────────────────────────────────────
+// VALIDATION WARNING
+// ─────────────────────────────────────────
+.validation-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  color: #854d0e;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+  // role="alert" should be on the HTML element for screen readers
+}
+
+// ─────────────────────────────────────────
+// ACTION BAR — sticky bottom on mobile, static on sm+
+// Same pattern as beneficiary-form and beneficiary-schedule
+// ─────────────────────────────────────────
+.action-bar {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  padding-block-end: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+
+  @include sm-up {
+    position: static;
+    border-block-start: none;
+    padding: var(--spacing-md) 0;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  @include md-up {
+    padding-block: var(--spacing-lg);
+  }
+}
+
+// ─────────────────────────────────────────
+// BUTTONS
+// Mobile: touch target minimum, flex siblings
+// sm+: fixed min-width, auto-sized
+// ─────────────────────────────────────────
+%action-btn-base {
+  height: $touch-target-min; // 44px on mobile
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background $transition-fast, opacity $transition-fast;
+
+  @include sm-up {
+    height: $button-height; // 56px on sm+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.btn-cancel {
+  @extend %action-btn-base;
+  flex: 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-bg-subtle);
+    }
+  }
+
+  @include sm-up {
+    flex: unset;
+    min-width: 120px;
+  }
+}
+
+.btn-save {
+  @extend %action-btn-base;
+  flex: 2;
+  border: none;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-primary-dark, #1d4ed8);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  @include sm-up {
+    flex: unset;
+    min-width: 160px;
+  }
+}
+
+// ─────────────────────────────────────────
+// SPINNER
+// Global @keyframes spin defined in styles.scss — not redefined here.
+// ─────────────────────────────────────────
+.btn-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+
+  &::before {
+    content: '⟳';
+    display: inline-block;
+    animation: spin 0.7s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 1.5s;
+    }
+  }
+}

@@ -1,0 +1,130 @@
+// src/app/features/donations/donation-list/donation-list.component.scss
+
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ════════════════════════════════════════════════════════════
+// PAGE WRAPPER
+// ════════════════════════════════════════════════════════════
+.donation-list {
+  // Mobile: full width with page padding handled by layout shell
+  @include lg-up {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE HEADER
+// ════════════════════════════════════════════════════════════
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-block-end: var(--spacing-lg);
+
+  h1 {
+    font-size: 1.375rem; // 22px mobile
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include sm-up {
+      font-size: 1.625rem; // 26px
+    }
+
+    @include md-up {
+      font-size: $font-size-display; // 32px
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// CREATE BUTTON
+// ════════════════════════════════════════════════════════════
+.create-button {
+  @include button-base;
+  background: var(--color-primary);
+  color: #fff;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+
+  .material-icons {
+    font-size: 20px;
+  }
+
+  // Mobile: icon-only — hide label text
+  .btn-label {
+    display: none;
+
+    @include sm-up {
+      display: inline;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-primary-dark);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// FILTER SECTION
+// ════════════════════════════════════════════════════════════
+.filter-section {
+  margin-block-end: var(--spacing-lg);
+}
+
+.date-range {
+  display: flex;
+  flex-direction: column; // mobile: stacked
+  gap: var(--spacing-md);
+
+  @include sm-up {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.date-field {
+  flex: 1;
+
+  label {
+    display: block;
+    margin-block-end: var(--spacing-sm);
+    color: var(--color-text-primary);
+    font-weight: 500;
+    font-size: var(--font-size-body);
+  }
+
+  input[type="date"] {
+    @include input-base;
+    font-size: 1rem; // prevent iOS zoom
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// CONTENT CARD (table wrapper)
+// ════════════════════════════════════════════════════════════
+.content-card {
+  @include card;
+  padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

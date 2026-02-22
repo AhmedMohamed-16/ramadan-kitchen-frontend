@@ -1,0 +1,540 @@
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ─────────────────────────────────────────
+// PAGE WRAPPER
+// ─────────────────────────────────────────
+.daily-report {
+  padding: var(--spacing-md);
+  min-height: 100%;
+
+  @include md-up {
+    padding: var(--spacing-lg);
+  }
+}
+
+// ─────────────────────────────────────────
+// PAGE HEADER
+// Mobile: stacked (title above actions)
+// sm+: side-by-side row
+// ─────────────────────────────────────────
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-block-end: var(--spacing-md);
+
+  @include sm-up {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+
+  @include sm-up { font-size: 26px; }
+  @include md-up { font-size: $font-size-display; }
+}
+
+.report-date {
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+  // On mobile align actions to the start (inline-start) to match RTL
+  align-self: flex-start;
+
+  @include sm-up {
+    align-self: center;
+  }
+}
+
+.btn-run {
+  min-height: $touch-target-min;
+  padding-inline: var(--spacing-md);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: $font-size-small;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background $transition-fast;
+  white-space: nowrap;
+
+  @include sm-up {
+    min-height: $button-height;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: #eff6ff;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ─────────────────────────────────────────
+// DATE SELECTOR
+// Mobile: stacked label + full-width input
+// sm+: inline row
+// ─────────────────────────────────────────
+.date-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-block-end: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-md);
+
+  @include sm-up {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+}
+
+.date-label {
+  font-size: $font-size-small;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.date-input {
+  // Mobile: full-width, touch-friendly height
+  width: 100%;
+  min-height: $touch-target-min;
+  padding-inline: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  font-size: 1rem; // prevents iOS zoom on focus
+  font-family: inherit;
+  cursor: pointer;
+
+  @include sm-up {
+    width: auto;
+    min-width: 160px;
+    min-height: $input-height;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ─────────────────────────────────────────
+// LOADING / EMPTY STATE
+// ─────────────────────────────────────────
+.loading-wrap {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--spacing-xl);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 3rem;
+}
+
+.empty-msg {
+  font-size: $font-size-body;
+  margin: 0;
+}
+
+// ─────────────────────────────────────────
+// REPORT SECTIONS
+// ─────────────────────────────────────────
+.report-section {
+  margin-block-end: var(--spacing-xl);
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--spacing-xs);
+
+  @include sm-up { font-size: 20px; }
+  @include md-up { font-size: $font-size-heading; }
+}
+
+.section-subtitle {
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--spacing-md);
+}
+
+// ─────────────────────────────────────────
+// STAT CARDS GRID
+// 1 col → 2 col (md) → 3 col (lg)
+// ─────────────────────────────────────────
+.cards-grid {
+  display: grid;
+  gap: var(--spacing-sm);
+  grid-template-columns: 1fr;
+
+  @include md-up {
+    gap: var(--spacing-md);
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg-up {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// ─────────────────────────────────────────
+// STAT CARD
+// ─────────────────────────────────────────
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: box-shadow $transition-fast;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  // ── Colour variants ────────────────────
+  &--income {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+
+    .stat-icon  { color: #059669; }
+    .stat-value { color: #047857; }
+  }
+
+  &--expense {
+    background: #fef2f2;
+    border-color: #fca5a5;
+
+    .stat-icon  { color: #dc2626; }
+    .stat-value { color: #b91c1c; }
+  }
+
+  &--balance {
+    background: #eff6ff;
+    border-color: #93c5fd;
+
+    .stat-icon  { color: #2563eb; }
+    .stat-value { color: #1d4ed8; }
+
+    &.positive {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      .stat-icon  { color: #059669; }
+      .stat-value { color: #047857; }
+    }
+
+    &.negative {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      .stat-icon  { color: #dc2626; }
+      .stat-value { color: #b91c1c; }
+    }
+  }
+
+  &--delivered {
+    background: #ecfdf5;
+    border-color: #86efac;
+  }
+
+  &--extra {
+    background: #fef9c3;
+    border-color: #fde047;
+  }
+
+  &--absent {
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+
+  // ── Total card — full-width highlight ──
+  // Grid-column span only applies when there are multiple columns;
+  // on a 1-column mobile grid `span N` is identical to `span 1`
+  // so it's safe to declare at all breakpoints.
+  &--total {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+
+    // Ensure all child text inherits white
+    .stat-icon,
+    .stat-label,
+    .stat-value,
+    .stat-meta {
+      color: #fff;
+    }
+
+    // Span available columns at each breakpoint
+    @include md-up { grid-column: span 2; }
+    @include lg-up { grid-column: span 3; }
+  }
+}
+
+// ─────────────────────────────────────────
+// STAT CARD INTERNALS
+// ─────────────────────────────────────────
+.stat-icon {
+  font-size: 1.75rem;
+  flex-shrink: 0;
+  line-height: 1;
+
+  @include md-up {
+    font-size: 2rem;
+  }
+}
+
+.stat-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0; // allow text to truncate in flex context
+}
+
+.stat-label {
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+  // Numbers are always LTR even in Arabic layout
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: start;
+
+  @include md-up {
+    font-size: 1.5rem;
+  }
+
+  &--large {
+    font-size: 2rem;
+
+    @include md-up {
+      font-size: 2.5rem;
+    }
+  }
+}
+
+.stat-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+// ─────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────
+.tabs {
+  display: flex;
+  border-block-end: 2px solid var(--color-border);
+  margin-block-end: var(--spacing-md);
+  // Allow tabs to scroll horizontally if labels are long (Arabic)
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  // Hide scrollbar visually — tabs should fit without scrolling
+  // in almost all cases, but this prevents a jarring scroll bar
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.tab-btn {
+  // Don't use flex: 1 — it forces equal width which looks fine for
+  // 2 tabs but breaks badly with 3+ tabs on small screens.
+  // Use min-width + padding instead so each tab sizes to its content.
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: $touch-target-min;
+  padding-inline: var(--spacing-md);
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: $font-size-small;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  border-block-end: 3px solid transparent;
+  // Negative margin so the active indicator sits on the tab container border
+  margin-block-end: -2px;
+  transition: color $transition-fast, border-color $transition-fast;
+  white-space: nowrap;
+
+  @include sm-up {
+    font-size: $font-size-body;
+    padding-inline: var(--spacing-lg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  &--active {
+    color: var(--color-primary);
+    border-block-end-color: var(--color-primary);
+    font-weight: 700;
+  }
+}
+
+// ─────────────────────────────────────────
+// BENEFICIARIES LIST
+// ─────────────────────────────────────────
+.beneficiaries-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.beneficiary-item {
+  display: flex;
+  // Mobile: stacked column so long names don't crush the meta
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-height: $touch-target-min;
+
+  @include sm-up {
+    // sm+: restore side-by-side row — enough width to fit both sides
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+  }
+}
+
+.ben-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0; // allow name to truncate
+}
+
+.ben-name {
+  font-size: $font-size-body;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ben-phone {
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  direction: ltr;
+  unicode-bidi: embed;
+  display: inline-block;
+}
+
+.ben-meta {
+  display: flex;
+  // Mobile: horizontal row (location badge + meals count side by side)
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+
+  @include sm-up {
+    // sm+: restore vertical column aligned to end (RTL-safe)
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+}
+
+.ben-location {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  white-space: nowrap;
+}
+
+.ben-meals {
+  font-size: $font-size-small;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+// ─────────────────────────────────────────
+// EMPTY HINT (within beneficiaries tab)
+// ─────────────────────────────────────────
+.empty-hint {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--spacing-lg);
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  text-align: center;
+}

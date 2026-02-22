@@ -1,0 +1,178 @@
+// _mixins.scss
+@import 'variables';
+
+// ─────────────────────────────────────────
+// RTL-Safe Logical Property Mixins
+// ─────────────────────────────────────────
+@mixin margin-start($value) {
+  margin-inline-start: $value;
+}
+
+@mixin margin-end($value) {
+  margin-inline-end: $value;
+}
+
+@mixin padding-start($value) {
+  padding-inline-start: $value;
+}
+
+@mixin padding-end($value) {
+  padding-inline-end: $value;
+}
+
+// ─────────────────────────────────────────
+// Responsive Breakpoints — Mobile-First
+//
+// Primary set: use these in all new code.
+//   sm-up  → 576px   small tablets / large phones
+//   md-up  → 768px   tablets
+//   lg-up  → 992px   small desktops
+//   xl-up  → 1200px  large screens
+//   xxl-up → 1400px  extra-large (optional)
+//
+// Legacy aliases kept for backward-compatibility:
+//   tablet-up  → same as md-up
+//   desktop-up → same as lg-up
+//
+// DEPRECATED (max-width — avoid in new code):
+//   mobile-only → kept as shim; prefer sm-up overrides instead
+// ─────────────────────────────────────────
+
+// 576px+
+@mixin sm-up {
+  @media (min-width: #{$breakpoint-xs}) {
+    @content;
+  }
+}
+
+// 768px+
+@mixin md-up {
+  @media (min-width: #{$breakpoint-md}) {
+    @content;
+  }
+}
+
+// 992px+
+@mixin lg-up {
+  @media (min-width: #{$breakpoint-lg}) {
+    @content;
+  }
+}
+
+// 1200px+
+@mixin xl-up {
+  @media (min-width: #{$breakpoint-xl}) {
+    @content;
+  }
+}
+
+// 1400px+
+@mixin xxl-up {
+  @media (min-width: #{$breakpoint-xxl}) {
+    @content;
+  }
+}
+
+// ── Legacy aliases (do not remove — used by existing components) ──
+
+/// @deprecated Use md-up instead
+@mixin tablet-up {
+  @include md-up {
+    @content;
+  }
+}
+
+/// @deprecated Use lg-up instead
+@mixin desktop-up {
+  @include lg-up {
+    @content;
+  }
+}
+
+/// @deprecated Avoid max-width queries; use sm-up overrides instead.
+/// Kept only so existing components compile without changes.
+@mixin mobile-only {
+  @media (max-width: #{$breakpoint-md - 1px}) {
+    @content;
+  }
+}
+
+// ─────────────────────────────────────────
+// Touch Target
+// ─────────────────────────────────────────
+@mixin touch-target {
+  min-height: $touch-target-min;
+  min-width: $touch-target-min;
+  padding: $spacing-sm $spacing-md;
+}
+
+// ─────────────────────────────────────────
+// Card
+// ─────────────────────────────────────────
+@mixin card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  // Intentionally no padding here — callers set their own padding
+  // so the mixin stays composable.
+}
+
+// ─────────────────────────────────────────
+// Button Base
+// Height is a min-height so content never clips on small screens.
+// ─────────────────────────────────────────
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Mobile: meet touch-target minimum; desktop variable adds more.
+  min-height: $touch-target-min;
+  padding: 0 $spacing-lg;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: $font-size-body;
+  cursor: pointer;
+  transition: all $transition-normal;
+  border: none;
+  outline: none;
+
+  @include md-up {
+    min-height: $button-height; // 56px on tablet+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ─────────────────────────────────────────
+// Input Base
+// Height is a min-height for the same reason as button-base.
+// ─────────────────────────────────────────
+@mixin input-base {
+  // Mobile: comfortable touch size without crowding the keyboard
+  min-height: $touch-target-min;
+  padding: 0 $spacing-md;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: $font-size-body;
+  width: 100%;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  @include md-up {
+    min-height: $input-height; // 56px on tablet+
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+
+  &.error {
+    border-color: $danger-color;
+  }
+}

@@ -1,0 +1,166 @@
+// ─────────────────────────────────────────
+// MOBILE FORM CONTROLS — append to styles.scss
+//
+// Fixes native <input type="date"> and <select> rendering
+// on iOS Safari, Android Chrome, and RTL (Arabic) layouts.
+// ─────────────────────────────────────────
+
+// ── Shared reset for all native form controls ─────────────────
+input,
+select,
+textarea {
+  // Disable iOS's opinionated inner styling
+  -webkit-appearance: none;
+  appearance: none;
+  // Ensure border-box is applied (already in * reset, but explicit here)
+  box-sizing: border-box;
+  // iOS Safari adds a subtle inner shadow on inputs — remove it
+  -webkit-box-shadow: none;
+  box-shadow: none;
+  // Prevent tap highlight flash on iOS
+  -webkit-tap-highlight-color: transparent;
+  // Always inherit font — iOS/Android use system font otherwise
+  font-family: inherit;
+  // 1rem (16px) is the iOS auto-zoom threshold — never go below this
+  font-size: 1rem;
+  color: inherit;
+}
+
+// ── Date input ────────────────────────────────────────────────
+input[type='date'],
+input[type='datetime-local'],
+input[type='time'],
+input[type='month'] {
+  // iOS Safari: force the input to fill its container correctly
+  display: block;
+  width: 100%;
+  // Minimum touch target
+  min-height: $touch-target-min; // 44px
+
+  // iOS renders the date text and calendar icon in a fixed internal
+  // layout. padding-inline-end must leave room for the calendar icon.
+  padding-block: $spacing-sm;
+  padding-inline-start: $spacing-md;
+  padding-inline-end: $spacing-xl; // space for the calendar picker icon
+
+  // ── RTL: flip calendar icon side ──────────────────────────
+  // The native calendar icon sits on the inline-end.
+  // In RTL that's the left side — which is correct for Arabic.
+  // No CSS override needed; the browser handles this automatically
+  // when `direction: rtl` is set on the element or an ancestor.
+  // Ensure the input itself doesn't fight the parent direction:
+  direction: inherit;
+
+  // ── Cursor ────────────────────────────────────────────────
+  cursor: pointer;
+
+  // ── Remove inner clear/spin buttons (WebKit) ──────────────
+  &::-webkit-inner-spin-button,
+  &::-webkit-clear-button {
+    display: none;
+  }
+
+  // ── Style the calendar picker icon ────────────────────────
+  &::-webkit-calendar-picker-indicator {
+    // Make the tap area larger
+    padding: $spacing-xs;
+    cursor: pointer;
+    // In RTL the icon auto-flips — don't override it
+    opacity: 0.6;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  // ── iOS: prevent text clipping ────────────────────────────
+  // iOS Safari clips the date text if line-height is inherited
+  // from a compressed value. Force a safe line-height.
+  line-height: 1.5;
+}
+
+// ── Select ────────────────────────────────────────────────────
+select {
+  // After -webkit-appearance: none the native arrow is gone.
+  // Inject a custom SVG arrow via background-image so we control
+  // size, colour, and direction.
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  // Position arrow at inline-end, vertically centred
+  background-position: right $spacing-sm center;
+  background-size: 18px;
+
+  // Leave room for the arrow on the inline-end
+  padding-inline-end: calc(#{$spacing-sm} + 18px + #{$spacing-sm});
+  padding-inline-start: $spacing-md;
+
+  // Minimum touch target
+  min-height: $touch-target-min; // 44px
+  cursor: pointer;
+
+  // iOS adds rounded corners to selects — flatten them
+  border-radius: var(--radius-sm, 8px);
+
+  // ── RTL: flip the arrow to inline-start ──────────────────
+  [dir='rtl'] & {
+    background-position: left $spacing-sm center;
+    padding-inline-start: calc(#{$spacing-sm} + 18px + #{$spacing-sm});
+    padding-inline-end: $spacing-md;
+  }
+
+  // ── Disabled state ────────────────────────────────────────
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    // Prevent iOS from darkening disabled selects unpredictably
+    -webkit-text-fill-color: var(--color-text-secondary);
+  }
+
+  // ── Option styling ────────────────────────────────────────
+  // Note: <option> styling is extremely limited on mobile browsers.
+  // iOS renders options in a native picker wheel — CSS is ignored.
+  // Android Chrome renders a native dropdown — only color/background apply.
+  option {
+    background: white;
+    color: var(--color-gray-dark, #1f2937);
+    font-family: inherit;
+    // padding on <option> is ignored on iOS; accepted on Android/desktop
+    padding: $spacing-sm $spacing-md;
+  }
+
+  option:disabled {
+    color: var(--color-text-secondary);
+  }
+}
+
+// ── Larger targets on sm+ ─────────────────────────────────────
+// Scale up once keyboard-cramping is less of a concern
+@media (min-width: #{$breakpoint-xs}) {
+  input[type='date'],
+  input[type='datetime-local'],
+  input[type='time'],
+  input[type='month'],
+  select {
+    min-height: $input-height; // 56px on sm+
+  }
+}
+
+// ── Focus ring — shared across all controls ───────────────────
+input[type='date'],
+input[type='datetime-local'],
+input[type='time'],
+input[type='month'],
+select {
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.15);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+  }
+}

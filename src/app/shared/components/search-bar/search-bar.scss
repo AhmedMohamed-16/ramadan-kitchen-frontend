@@ -1,0 +1,78 @@
+@use '../../../../mixins' as *;
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding-inline: $spacing-md;
+  transition: border-color $transition-normal, box-shadow $transition-normal;
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+}
+
+.search-icon {
+  color: var(--color-text-muted);
+  font-size: 24px;
+  margin-inline-end: $spacing-sm;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding-block: $spacing-sm;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  min-height: $touch-target-min;
+  min-width: 0;
+
+  @include sm-up {
+    min-height: $input-height;
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+}
+
+.clear-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $touch-target-min;
+  min-width: $touch-target-min;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: $spacing-xs;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: color $transition-normal;
+
+  .material-icons {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+}

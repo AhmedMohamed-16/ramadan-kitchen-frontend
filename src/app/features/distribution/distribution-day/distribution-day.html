@@ -1,0 +1,452 @@
+<!--
+  <div class="distribution-screen">
+
+    <div class="top-bar">
+      <div class="top-bar__title">
+        <h1 class="screen-title">يوم التوزيع</h1>
+      </div>
+      <div class="top-bar__date">
+        <label class="date-label" for="distDate">التاريخ</label>
+        <input id="distDate" type="date" class="date-input" [value]="selectedDate()" [max]="todayDate()"
+          (change)="onDateChange($any($event.target).value)"  inputmode="none"   autocomplete="off"   dir="ltr"/>
+      </div>
+    </div>
+
+     <div *ngIf="!pageLoading() && !isInitialized()" class="init-banner">
+      <div class="init-banner__icon">🍽️</div>
+      <h2 class="init-banner__title">لم يتم تهيئة التوزيع لهذا اليوم</h2>
+      <p class="init-banner__desc">
+        اضغط الزر أدناه لإنشاء قائمة التوزيع بناءً على جداول المستفيدين
+      </p>
+      <button class="btn-init" (click)="onInitialize()" [disabled]="initializing()">
+        <span *ngIf="!initializing()">🚀 تهيئة التوزيع</span>
+        <span *ngIf="initializing()" class="btn-spinner">⟳ جارٍ التهيئة...</span>
+      </button>
+    </div>
+
+    <ng-container *ngIf="isInitialized()">
+
+       <div class="search-wrap">
+        <div class="search-field">
+          <span class="search-icon">🔍</span>
+          <input #searchInput type="search" class="search-input" placeholder="ابحث بالاسم أو رقم الهاتف..."
+            [value]="searchTerm()" (input)="onSearchInput($any($event.target).value)" autocomplete="off"
+            inputmode="search" autofocus />
+          <button *ngIf="searchTerm()" class="search-clear" (click)="clearSearch()" aria-label="مسح البحث">✕</button>
+        </div>
+      </div>
+
+       <div class="filter-bar">
+
+         <select class="filter-select" [value]="selectedLocationId()"
+          (change)="onLocationFilter($any($event.target).value)">
+          <option value="">كل المناطق</option>
+          <option *ngFor="let loc of locations()" [value]="loc.id">
+            {{ loc.name }}
+          </option>
+        </select>
+
+         <div class="status-chips">
+          <button class="chip" [class.chip--active]="selectedStatus() === ''" (click)="onStatusFilter('')">الكل</button>
+          <button class="chip chip--pending" [class.chip--active]="selectedStatus() === 'PENDING'"
+            (click)="onStatusFilter('PENDING')">معلّق</button>
+          <button class="chip chip--delivered" [class.chip--active]="selectedStatus() === 'DELIVERED'"
+            (click)="onStatusFilter('DELIVERED')">تم</button>
+          <button class="chip chip--absent" [class.chip--active]="selectedStatus() === 'ABSENT'"
+            (click)="onStatusFilter('ABSENT')">غائب</button>
+        </div>
+
+      </div>
+
+       <div *ngIf="pageLoading()" class="loading-wrap">
+        <app-loading-spinner />
+      </div>
+
+       <div *ngIf="!pageLoading() && filteredAllocations().length === 0" class="empty-state">
+        <span class="empty-icon">📋</span>
+        <p class="empty-msg">لا توجد نتائج</p>
+      </div>
+
+       <div class="allocations-list" *ngIf="!pageLoading() && filteredAllocations().length > 0">
+        <div *ngFor="let a of filteredAllocations(); trackBy: trackById" class="alloc-card"
+          [ngClass]="getStatusClass(a.status)" [class.alloc-card--updating]="updatingId() === a.id"
+          (click)="onOpenModal(a)" role="button" tabindex="0" [attr.aria-label]="'تفاصيل ' + a.beneficiary.fullName"
+          (keydown.enter)="onOpenModal(a)">
+
+          <div class="card-status-strip"></div>
+
+          <div class="card-body">
+
+            <div class="card-info">
+              <h3 class="card-name">{{ a.beneficiary.fullName }}</h3>
+              <a [href]="'tel:' + a.beneficiary.phone" class="card-phone" (click)="$event.stopPropagation()">{{
+                a.beneficiary.phone }}</a>
+              <div class="card-badges">
+                <span class="loc-badge">{{ a.beneficiary.location?.name }}</span>
+                <span class="need-badge" [ngClass]="getNeedLevelClass(a.beneficiary.needLevel)">
+                  {{ getNeedLevelLabel(a.beneficiary.needLevel) }}
+                </span>
+                <span class="meals-badge">{{ a.plannedMeals ?? a.beneficiary.maxMealsPerDay}} وجبات</span>
+              </div>
+            </div>
+
+            <div class="card-actions" (click)="$event.stopPropagation()">
+               <span class="status-label" [ngClass]="getStatusClass(a.status)">
+                {{ getStatusLabel(a.status) }}
+              </span>
+
+              <div class="quick-btns" *ngIf="a.status !== 'DELIVERED'">
+                <button class="btn-deliver" (click)="onMarkDelivered(a, $event)" [disabled]="updatingId() === a.id"
+                  title="تم الاستلام">
+                  <span *ngIf="updatingId() !== a.id">✓ تم</span>
+                  <span *ngIf="updatingId() === a.id" class="btn-spinner">⟳</span>
+                </button>
+              </div>
+              <div class="quick-btns" *ngIf="a.status !== 'ABSENT'">
+                <button class="btn-absent" (click)="onMarkAbsent(a, $event)" [disabled]="updatingId() === a.id"
+                  title="غائب">
+                  <span *ngIf="updatingId() !== a.id">✗</span>
+                  <span *ngIf="updatingId() === a.id" class="btn-spinner">⟳</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <div *ngIf="pageLoading() && !isInitialized()" class="loading-wrap">
+      <app-loading-spinner />
+    </div>
+
+    <button *ngIf="isInitialized()" class="fab" (click)="onOpenExtraMeals()" aria-label="وجبات إضافية"
+      title="وجبات إضافية">
+      +
+    </button>
+
+    <app-extra-meals *ngIf="extraMealsOpen()" [date]="selectedDate()" (close)="onCloseExtraMeals()"
+      (saved)="onExtraMealsSaved()" />
+  </div>
+
+  <div class="summary-bar" *ngIf="isInitialized()">
+    <div class="summary-item">
+      <span class="summary-num">{{ localSummary().total }}</span>
+      <span class="summary-lbl">الكل</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item summary-item--delivered">
+      <span class="summary-num">{{ localSummary().delivered }}</span>
+      <span class="summary-lbl">تم</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item summary-item--pending">
+      <span class="summary-num">{{ localSummary().pending }}</span>
+      <span class="summary-lbl">معلّق</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-item summary-item--absent">
+      <span class="summary-num">{{ localSummary().absentCount}}</span>
+      <span class="summary-lbl">غائب</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="modalOpen()" (click)="onCloseModal()">
+    <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      [attr.aria-label]="'تحديث ' + (modalAllocation()?.beneficiary?.fullName ?? '')">
+
+      <div class="modal-header">
+        <div class="modal-header__info">
+          <h2 class="modal-name">{{ modalAllocation()?.beneficiary?.fullName }}</h2>
+          <a [href]="'tel:' + modalAllocation()?.beneficiary?.phone" class="modal-phone">{{
+            modalAllocation()?.beneficiary?.phone }}</a>
+        </div>
+        <button class="modal-close" (click)="onCloseModal()" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="modal-badges">
+        <span class="loc-badge">{{ modalAllocation()?.beneficiary?.location?.name }}</span>
+        <span class="need-badge" [ngClass]="getNeedLevelClass(modalAllocation()?.beneficiary?.needLevel!)">
+          {{ getNeedLevelLabel(modalAllocation()?.beneficiary?.needLevel!) }}
+        </span>
+        <span class="meals-badge">مخطط: {{ modalAllocation()?.plannedMeals }} وجبات</span>
+      </div>
+
+
+      <form [formGroup]="modalForm" class="modal-form" (ngSubmit)="onSaveModal()">
+
+
+        <div class="modal-field">
+          <label class="modal-label">هل استلم الوجبة؟</label>
+          <div class="received-toggle">
+            <button type="button" class="toggle-opt" [class.toggle-opt--yes]="modalForm.value.received === true"
+              (click)="modalForm.patchValue({ received: true }); onReceivedChange(true)">نعم ✓</button>
+            <button type="button" class="toggle-opt" [class.toggle-opt--no]="modalForm.value.received === false"
+              (click)="modalForm.patchValue({ received: false }); onReceivedChange(false)">لا ✗</button>
+          </div>
+        </div>
+
+         <div class="modal-field" *ngIf="modalForm.value.received">
+          <label class="modal-label" for="mealsDelivered">عدد الوجبات المسلّمة</label>
+          <input id="mealsDelivered" type="number" class="modal-input" formControlName="mealsDelivered" min="0" max="10"
+            inputmode="numeric" />
+        </div>
+
+
+        <div class="modal-field">
+          <label class="modal-label" for="modalNotes">ملاحظات (اختياري)</label>
+          <textarea id="modalNotes" class="modal-textarea" formControlName="notes" rows="2"
+            placeholder="أدخل أي ملاحظات..."></textarea>
+        </div>
+
+      </form>
+
+       <div class="modal-actions">
+        <button class="btn-cancel" (click)="onCloseModal()" [disabled]="modalSaving()">
+          إلغاء
+        </button>
+        <button class="btn-save" (click)="onSaveModal()" [disabled]="modalSaving()">
+          <span *ngIf="!modalSaving()">حفظ</span>
+          <span *ngIf="modalSaving()">⟳ جارٍ الحفظ...</span>
+        </button>
+      </div>
+
+    </div>
+  </div> -->
+<!-- src/app/features/distribution/distribution-day/distribution-day.component.html -->
+
+<div class="distribution-screen">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar__title">
+      <h1 class="screen-title">يوم التوزيع — المطبخ</h1>
+    </div>
+    <div class="top-bar__date">
+      <label class="date-label" for="distDate">التاريخ</label>
+      <input id="distDate" type="date" class="date-input"
+        [value]="selectedDate()" [max]="todayDate()"
+        (change)="onDateChange($any($event.target).value)"
+        inputmode="none" autocomplete="off" dir="ltr" />
+    </div>
+  </div>
+
+  <!-- INIT BANNER -->
+  <div *ngIf="!pageLoading() && !isInitialized()" class="init-banner">
+    <div class="init-banner__icon">🍽️</div>
+    <h2 class="init-banner__title">لم يتم تهيئة التوزيع لهذا اليوم</h2>
+    <p class="init-banner__desc">
+      اضغط الزر أدناه لإنشاء قائمة التوزيع بناءً على جداول المستفيدين
+    </p>
+    <button class="btn-init" (click)="onInitialize()" [disabled]="initializing()">
+      <span *ngIf="!initializing()">🚀 تهيئة التوزيع</span>
+      <span *ngIf="initializing()" class="btn-spinner">⟳ جارٍ التهيئة...</span>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <ng-container *ngIf="isInitialized()">
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-field">
+        <span class="search-icon">🔍</span>
+        <input #searchInput type="search" class="search-input"
+          placeholder="ابحث بالاسم أو اسم الشهرة أو رقم الهاتف..."
+          [value]="searchTerm()"
+          (input)="onSearchInput($any($event.target).value)"
+          autocomplete="off" inputmode="search" autofocus />
+        <button *ngIf="searchTerm()" class="search-clear"
+          (click)="clearSearch()" aria-label="مسح البحث">✕</button>
+      </div>
+    </div>
+
+    <!-- Filter chips -->
+    <div class="filter-bar">
+      <select class="filter-select"
+        [value]="selectedLocationId()"
+        (change)="onLocationFilter($any($event.target).value)">
+        <option value="">كل المناطق</option>
+        <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+      </select>
+
+      <div class="status-chips">
+        <button class="chip" [class.chip--active]="selectedStatus() === ''"        (click)="onStatusFilter('')">الكل</button>
+        <button class="chip chip--pending"   [class.chip--active]="selectedStatus() === 'PENDING'"   (click)="onStatusFilter('PENDING')">معلّق</button>
+        <button class="chip chip--delivered" [class.chip--active]="selectedStatus() === 'DELIVERED'" (click)="onStatusFilter('DELIVERED')">تم</button>
+        <button class="chip chip--absent"    [class.chip--active]="selectedStatus() === 'ABSENT'"    (click)="onStatusFilter('ABSENT')">غائب</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="pageLoading()" class="loading-wrap">
+      <app-loading-spinner />
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!pageLoading() && filteredAllocations().length === 0" class="empty-state">
+      <span class="empty-icon">📋</span>
+      <p class="empty-msg">لا توجد نتائج</p>
+    </div>
+
+    <!-- Allocation cards -->
+    <div class="allocations-list" *ngIf="!pageLoading() && filteredAllocations().length > 0">
+      <div *ngFor="let a of filteredAllocations(); trackBy: trackById"
+        class="alloc-card"
+        [ngClass]="getStatusClass(a.status)"
+        [class.alloc-card--updating]="updatingId() === a.id"
+        (click)="onOpenModal(a)"
+        role="button" tabindex="0"
+        [attr.aria-label]="'تفاصيل ' + a.beneficiary.fullName"
+        (keydown.enter)="onOpenModal(a)">
+
+        <div class="card-status-strip"></div>
+
+        <div class="card-body">
+
+          <!-- Info — nickName يظهر تلقائياً عبر getDisplayName() -->
+          <div class="card-info">
+            <h3 class="card-name">{{ getDisplayName(a) }}</h3>
+            <a [href]="'tel:' + a.beneficiary.phone" class="card-phone"
+              (click)="$event.stopPropagation()">{{ a.beneficiary.phone }}</a>
+            <div class="card-badges">
+              <span class="loc-badge">{{ a.beneficiary.location?.name }}</span>
+              <!-- needLevel badge محذوف -->
+              <span class="meals-badge">{{ a.plannedMeals ?? a.beneficiary.maxMealsPerDay }} وجبات</span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card-actions" (click)="$event.stopPropagation()">
+            <span class="status-label" [ngClass]="getStatusClass(a.status)">
+              {{ getStatusLabel(a.status) }}
+            </span>
+
+            <div class="quick-btns" *ngIf="a.status !== 'DELIVERED'">
+              <button class="btn-deliver"
+                (click)="onMarkDelivered(a, $event)"
+                [disabled]="updatingId() === a.id" title="تم الاستلام">
+                <span *ngIf="updatingId() !== a.id">✓ تم</span>
+                <span *ngIf="updatingId() === a.id" class="btn-spinner">⟳</span>
+              </button>
+            </div>
+            <div class="quick-btns" *ngIf="a.status !== 'ABSENT'">
+              <button class="btn-absent"
+                (click)="onMarkAbsent(a, $event)"
+                [disabled]="updatingId() === a.id" title="غائب">
+                <span *ngIf="updatingId() !== a.id">✗</span>
+                <span *ngIf="updatingId() === a.id" class="btn-spinner">⟳</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Loading before init -->
+  <div *ngIf="pageLoading() && !isInitialized()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <button *ngIf="isInitialized()" class="fab"
+    (click)="onOpenExtraMeals()" aria-label="وجبات إضافية" title="وجبات إضافية">
+    +
+  </button>
+
+  <app-extra-meals *ngIf="extraMealsOpen()"
+    [date]="selectedDate()"
+    (close)="onCloseExtraMeals()"
+    (saved)="onExtraMealsSaved()" />
+
+</div><!-- /distribution-screen -->
+
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar" *ngIf="isInitialized()">
+  <div class="summary-item">
+    <span class="summary-num">{{ localSummary().total }}</span>
+    <span class="summary-lbl">الكل</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item summary-item--delivered">
+    <span class="summary-num">{{ localSummary().delivered }}</span>
+    <span class="summary-lbl">تم</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item summary-item--pending">
+    <span class="summary-num">{{ localSummary().pending }}</span>
+    <span class="summary-lbl">معلّق</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item summary-item--absent">
+    <span class="summary-num">{{ localSummary().absentCount }}</span>
+    <span class="summary-lbl">غائب</span>
+  </div>
+</div>
+
+
+<!-- QUICK UPDATE MODAL -->
+<div class="modal-overlay" *ngIf="modalOpen()" (click)="onCloseModal()">
+  <div class="modal" (click)="$event.stopPropagation()"
+    role="dialog" aria-modal="true"
+    [attr.aria-label]="'تحديث ' + (modalAllocation()?.beneficiary?.fullName ?? '')">
+
+    <div class="modal-header">
+      <div class="modal-header__info">
+        <!-- nickName في المودال -->
+        <h2 class="modal-name">{{ getDisplayName(modalAllocation()!) }}</h2>
+        <a [href]="'tel:' + modalAllocation()?.beneficiary?.phone" class="modal-phone">
+          {{ modalAllocation()?.beneficiary?.phone }}
+        </a>
+      </div>
+      <button class="modal-close" (click)="onCloseModal()" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="modal-badges">
+      <span class="loc-badge">{{ modalAllocation()?.beneficiary?.location?.name }}</span>
+      <!-- needLevel badge محذوف -->
+      <span class="meals-badge">مخطط: {{ modalAllocation()?.plannedMeals }} وجبات</span>
+    </div>
+
+    <form [formGroup]="modalForm" class="modal-form" (ngSubmit)="onSaveModal()">
+
+      <div class="modal-field">
+        <label class="modal-label">هل استلم الوجبة؟</label>
+        <div class="received-toggle">
+          <button type="button" class="toggle-opt"
+            [class.toggle-opt--yes]="modalForm.value.received === true"
+            (click)="modalForm.patchValue({ received: true }); onReceivedChange(true)">نعم ✓</button>
+          <button type="button" class="toggle-opt"
+            [class.toggle-opt--no]="modalForm.value.received === false"
+            (click)="modalForm.patchValue({ received: false }); onReceivedChange(false)">لا ✗</button>
+        </div>
+      </div>
+
+      <div class="modal-field" *ngIf="modalForm.value.received">
+        <label class="modal-label" for="mealsDelivered">عدد الوجبات المسلّمة</label>
+        <input id="mealsDelivered" type="number" class="modal-input"
+          formControlName="mealsDelivered" min="0" max="10" inputmode="numeric" />
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="modalNotes">ملاحظات (اختياري)</label>
+        <textarea id="modalNotes" class="modal-textarea"
+          formControlName="notes" rows="2" placeholder="أدخل أي ملاحظات..."></textarea>
+      </div>
+
+    </form>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="onCloseModal()" [disabled]="modalSaving()">إلغاء</button>
+      <button class="btn-save" (click)="onSaveModal()" [disabled]="modalSaving()">
+        <span *ngIf="!modalSaving()">حفظ</span>
+        <span *ngIf="modalSaving()">⟳ جارٍ الحفظ...</span>
+      </button>
+    </div>
+
+  </div>
+</div>

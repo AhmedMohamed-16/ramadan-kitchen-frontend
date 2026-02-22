@@ -1,0 +1,228 @@
+// styles.scss
+@import 'variables';
+@import 'mixins';
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+// ─────────────────────────────────────────
+// CSS Reset
+// Order matters: logical-property reset must sit inside the
+// universal reset so box-sizing isn't overridden afterwards.
+// ─────────────────────────────────────────
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  // Logical margin reset — replaces the separate * block that
+  // previously conflicted with the CSS reset above it.
+  margin-inline-start: 0;
+  margin-inline-end: 0;
+}
+
+// ─────────────────────────────────────────
+// RTL Support
+// ─────────────────────────────────────────
+[dir='rtl'] {
+  direction: rtl;
+  // Use logical text-align so components that already use
+  // text-align: start/end work correctly without overrides.
+  text-align: right;
+}
+
+// ─────────────────────────────────────────
+// Global Styles
+// ─────────────────────────────────────────
+html,
+body {
+  height: 100%;
+  font-family: $font-family-base;
+  // Mobile-first base font size; browser default is already 16px
+  // but we set it explicitly so rem-based sizing is predictable.
+  font-size: $font-size-body;
+  color: $gray-dark;
+  background-color: $gray-light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ─────────────────────────────────────────
+// Typography — mobile-first scale
+// ─────────────────────────────────────────
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: $spacing-md;
+}
+
+h1 {
+  // Readable on small screens; full display size on tablet+
+  font-size: 24px;
+
+  @include sm-up {
+    font-size: 28px;
+  }
+
+  @include md-up {
+    font-size: $font-size-display; // 32px
+  }
+}
+
+h2 {
+  font-size: 20px;
+
+  @include md-up {
+    font-size: $font-size-heading; // 24px
+  }
+}
+
+p {
+  line-height: 1.6;
+  margin-bottom: $spacing-md;
+}
+
+// ─────────────────────────────────────────
+// Links
+// Hover only on pointer devices — prevents sticky hover on touch
+// ─────────────────────────────────────────
+a {
+  color: $primary-color;
+  text-decoration: none;
+  transition: color $transition-normal;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: darken($primary-color, 10%);
+    }
+  }
+}
+
+// ─────────────────────────────────────────
+// Buttons
+// ─────────────────────────────────────────
+button {
+  font-family: inherit;
+}
+
+// ─────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto; // RTL-safe centering
+  padding-inline: $spacing-md;
+
+  @include md-up {
+    padding-inline: $spacing-lg;
+  }
+}
+
+.text-center  { text-align: center; }
+.text-start   { text-align: start; }  // RTL-safe left/right alias
+.text-end     { text-align: end; }    // RTL-safe left/right alias
+.text-primary { color: $primary-color; }
+.text-success { color: $success-color; }
+.text-danger  { color: $danger-color; }
+.text-warning { color: $warning-color; }
+
+// ─────────────────────────────────────────
+// Loading Spinner (global)
+// Component-level .spinner blocks can extend or override.
+// ─────────────────────────────────────────
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(white, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    // Slow the spin rather than removing it — keeps the
+    // loading indicator meaningful for motion-sensitive users.
+    animation-duration: 1.5s;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ─────────────────────────────────────────
+// Visibility Utilities — mobile-first
+// ─────────────────────────────────────────
+.mobile-only {
+  @include md-up {
+    display: none !important;
+  }
+}
+
+.desktop-only {
+  // Hidden by default (mobile); shown from md breakpoint up
+  display: none !important;
+
+  @include md-up {
+    display: revert !important; // restore element's natural display
+  }
+}
+
+// ─────────────────────────────────────────
+// CSS Custom Properties
+// Mirrors SCSS variables for use in plain CSS / components
+// ─────────────────────────────────────────
+:root {
+  // Spacing
+  --spacing-xs: #{$spacing-xs};
+  --spacing-sm: #{$spacing-sm};
+  --spacing-md: #{$spacing-md};
+  --spacing-lg: #{$spacing-lg};
+  --spacing-xl: #{$spacing-xl};
+
+  // Colors
+  --color-primary:    #{$primary-color};
+  --color-success:    #{$success-color};
+  --color-warning:    #{$warning-color};
+  --color-danger:     #{$danger-color};
+  --color-gray:       #{$gray-color};
+  --color-gray-light: #{$gray-light};
+  --color-gray-dark:  #{$gray-dark};
+
+  // Semantic / derived
+  --color-bg-page:        #{$gray-light};
+  --color-bg-card:        #ffffff;
+  --color-bg-subtle:      #{$gray-light};
+  --color-border:         #d1d5db;
+  --color-text-primary:   #{$gray-dark};
+  --color-text-secondary: #{$gray-color};
+
+  // Typography
+  --font-family:       #{$font-family-base};
+  --font-size-body:    #{$font-size-body};
+  --font-size-small:   #{$font-size-small};
+  --font-size-heading: #{$font-size-heading};
+
+  // Radii
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  // Transitions
+  --transition-fast:   #{$transition-fast};
+  --transition-normal: #{$transition-normal};
+  --transition-slow:   #{$transition-slow};
+
+  // Breakpoints (for JS / container queries if needed)
+  --bp-xs:  #{$breakpoint-xs};
+  --bp-md:  #{$breakpoint-md};
+  --bp-lg:  #{$breakpoint-lg};
+  --bp-xl:  #{$breakpoint-xl};
+}
+@import 'mobile-form-controls'; // or paste the content directly at the bottom of styles.scss

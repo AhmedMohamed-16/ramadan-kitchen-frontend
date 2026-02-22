@@ -1,0 +1,107 @@
+<div class="main-layout" dir="rtl">
+
+  <!-- ── Desktop Sidebar (hidden on mobile via .desktop-only) ── -->
+  <aside class="sidebar desktop-only" [class.closed]="!sidebarOpen()">
+    <div class="sidebar-header">
+      <h2>مطبخ رمضان</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a *ngFor="let item of navItems()"
+         [routerLink]="item.path"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         class="nav-item">
+        <span class="material-icons">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="currentUser()">
+        <div class="user-avatar">{{ currentUser()?.fullName?.charAt(0) || 'U' }}</div>
+        <div class="user-details">
+          <div class="user-name">{{ currentUser()?.fullName }}</div>
+          <div class="user-role">{{ currentUser()?.role }}</div>
+        </div>
+      </div>
+      <button class="logout-button" (click)="logout()">
+        <span class="material-icons">logout</span>
+        <span>تسجيل خروج</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <div class="main-content" [class.sidebar-closed]="!sidebarOpen()">
+
+    <!-- Top Bar (mobile only) -->
+    <header class="top-bar mobile-only">
+      <button class="menu-button" (click)="toggleSidebar()" aria-label="فتح القائمة">
+        <span class="material-icons">menu</span>
+      </button>
+      <h1 class="page-title">مطبخ رمضان</h1>
+      <button class="logout-button-mobile" (click)="logout()" aria-label="تسجيل خروج">
+        <span class="material-icons">logout</span>
+      </button>
+    </header>
+
+    <!-- Page Content -->
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- ── Bottom Navigation (mobile only) ── -->
+  <nav class="bottom-nav mobile-only">
+    <a *ngFor="let item of navItems()"
+       [routerLink]="item.path"
+       routerLinkActive="active"
+       class="bottom-nav-item">
+      <span class="material-icons">{{ item.icon }}</span>
+      <span class="bottom-nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <!-- ── Mobile Overlay (closes drawer on backdrop tap) ── -->
+  <div class="sidebar-overlay mobile-only"
+       [class.show]="sidebarOpen()"
+       (click)="closeMobileSidebar()">
+  </div>
+
+  <!-- ── Mobile Sidebar Drawer ── -->
+  <aside class="sidebar-mobile mobile-only" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <h2>مطبخ رمضان</h2>
+      <button class="close-button" (click)="closeMobileSidebar()">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <!--
+        No (click)="toggleSidebar()" here — navigation itself triggers
+        router NavigationEnd which calls mobileSidebarOpen.set(false).
+        Adding a manual toggle caused double-toggle (open → close → open).
+      -->
+      <a *ngFor="let item of navItems()"
+         [routerLink]="item.path"
+         routerLinkActive="active"
+         class="nav-item">
+        <span class="material-icons">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="currentUser()">
+        <div class="user-avatar">{{ currentUser()?.fullName?.charAt(0) || 'U' }}</div>
+        <div class="user-details">
+          <div class="user-name">{{ currentUser()?.fullName }}</div>
+          <div class="user-role">{{ currentUser()?.role }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>

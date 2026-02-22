@@ -1,0 +1,80 @@
+<div *ngIf="loading" class="table-loading" dir="rtl">
+  <div class="spinner"></div>
+  <p>جاري التحميل...</p>
+</div>
+
+<div *ngIf="!loading && !isMobileView()" class="table-container" dir="rtl">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th *ngFor="let column of columns">{{ column.label }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of data" (click)="onRowClick(row)" class="table-row">
+        <td *ngFor="let column of columns">
+          <ng-container [ngSwitch]="column.type">
+            <div *ngSwitchCase="'actions'" class="actions-cell">
+              <button
+                class="action-button edit"
+                (click)="onActionClick('edit', row, $event)"
+                title="تعديل"
+              >
+                <span class="material-icons">edit</span>
+              </button>
+              <button
+                class="action-button delete"
+                (click)="onActionClick('delete', row, $event)"
+                title="حذف"
+              >
+                <span class="material-icons">delete</span>
+              </button>
+            </div>
+
+            <span *ngSwitchDefault>{{ getValue(row, column.key) }}</span>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="data.length === 0" class="empty-state">
+    <span class="material-icons">inbox</span>
+    <p>لا توجد بيانات متاحة</p>
+  </div>
+</div>
+
+<div *ngIf="!loading && isMobileView()" class="card-container" dir="rtl">
+  <div *ngFor="let row of data" class="data-card" (click)="onRowClick(row)">
+    <div *ngFor="let column of columns" class="card-row">
+      <ng-container [ngSwitch]="column.type">
+        <div *ngSwitchCase="'actions'" class="card-actions">
+          <button
+            class="action-button edit"
+            (click)="onActionClick('edit', row, $event)"
+          >
+            <span class="material-icons">edit</span>
+            تعديل
+          </button>
+          <button
+            class="action-button delete"
+            (click)="onActionClick('delete', row, $event)"
+          >
+            <span class="material-icons">delete</span>
+            حذف
+          </button>
+        </div>
+
+        <div *ngSwitchDefault class="card-field">
+          <span class="card-label">{{ column.label }}:</span>
+          <span class="card-value">{{ getValue(row, column.key) }}</span>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="data.length === 0" class="empty-state">
+    <span class="material-icons">inbox</span>
+    <p>لا توجد بيانات متاحة</p>
+  </div>
+</div>

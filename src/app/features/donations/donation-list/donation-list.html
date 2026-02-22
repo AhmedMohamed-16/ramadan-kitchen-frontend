@@ -1,0 +1,36 @@
+<div class="donation-list" dir="rtl">
+  <div class="page-header">
+    <h1>قائمة التبرعات</h1>
+    <button *ngIf="canCreate()" class="create-button" (click)="onCreate()">
+      <span class="material-icons">add</span>
+      <span>تبرع جديد</span>
+    </button>
+  </div>
+
+  <div class="filter-section">
+    <div class="date-range">
+      <div class="date-field">
+        <label for="startDate">من</label>
+        <input id="startDate" type="date" [value]="startDate()"
+          (change)="onDateRangeChange($any($event.target).value, endDate()!)"  inputmode="none"   autocomplete="off"   dir="ltr" />
+      </div>
+      <div class="date-field">
+        <label for="endDate">إلى</label>
+        <input id="endDate" type="date" [value]="endDate()"
+          (change)="onDateRangeChange(startDate()!, $any($event.target).value)"  inputmode="none"   autocomplete="off"   dir="ltr" />
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <app-table [columns]="columns" [data]="donations()" [loading]="loading()"
+      (actionClick)="onActionClick($event)"></app-table>
+  </div>
+
+  <app-pagination *ngIf="totalPages() > 1" [currentPage]="currentPage()" [totalPages]="totalPages()"
+    [totalItems]="totalItems()" (pageChange)="onPageChange($event)"></app-pagination>
+
+  <app-confirm-dialog [show]="showDeleteDialog()" [title]="'حذف التبرع'"
+    [message]="'هل أنت متأكد من حذف تبرع بقيمة ' + donationToDelete()?.amount + ' الخاص بالمتبرع ' + donationToDelete()?.donor?.fullName + '؟ لا يمكن التراجع عن هذا الإجراء.'"
+    [confirmText]="'حذف'" [cancelText]="'إلغاء'" (confirmed)="onDeleteConfirm($event)"></app-confirm-dialog>
+</div>

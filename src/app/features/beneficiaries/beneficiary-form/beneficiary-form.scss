@@ -1,0 +1,475 @@
+@use '../../../../mixins' as *;
+
+// ─────────────────────────────────────────
+// PAGE LOADING
+// ─────────────────────────────────────────
+.page-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+// ─────────────────────────────────────────
+// FORM PAGE WRAPPER
+// ─────────────────────────────────────────
+.form-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg-page);
+}
+
+// ─────────────────────────────────────────
+// HEADER
+// Sticky on all sizes — keeps back button reachable while scrolling
+// ─────────────────────────────────────────
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  @include md-up {
+    padding-inline: var(--spacing-lg);
+  }
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Explicit touch target
+  width: $touch-target-min;
+  height: $touch-target-min;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background $transition-fast;
+  font-family: inherit;
+
+  // RTL-safe nudge: use translateX relative to reading direction
+  // In LTR the arrow (→) moves slightly right on hover to feel "springy".
+  // In RTL the arrow flips via CSS logical transforms.
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-border);
+      // inline-start direction nudge — positive = toward content
+      translate: 2px 0;
+
+      [dir='rtl'] & {
+        translate: -2px 0;
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.form-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary);
+  // Prevent long titles from pushing the back button off screen
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include sm-up {
+    font-size: 1.2rem;
+  }
+}
+
+// ─────────────────────────────────────────
+// FORM BODY
+// Mobile: full width padded column
+// sm+: comfortable reading width, centred
+// md+: wider cap, more breathing room
+// ─────────────────────────────────────────
+.form-body {
+  flex: 1;
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+
+  @include sm-up {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  @include md-up {
+    max-width: 640px;
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+}
+
+// ─────────────────────────────────────────
+// FIELD GROUP
+// ─────────────────────────────────────────
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &--error {
+    .field-input,
+    .field-select {
+      border-color: var(--color-danger);
+
+      &:focus {
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+      }
+    }
+  }
+}
+
+.field-label {
+  font-size: $font-size-small;
+  font-weight: 600;
+  color: var(--color-text-primary);
+
+  @include sm-up {
+    font-size: 0.9rem;
+  }
+}
+
+.required-star {
+  color: var(--color-danger);
+  margin-inline-start: 2px;
+  // aria-hidden so screen readers don't read "star"
+  // (the `required` attribute on the input conveys this semantically)
+  aria-hidden: true;
+}
+
+// ─────────────────────────────────────────
+// INPUTS & SELECT
+// 44px on mobile (touch target); 56px on sm+
+// font-size: 1rem prevents iOS auto-zoom on focus
+// ─────────────────────────────────────────
+.field-input,
+.field-select {
+  // Mobile: meet touch target minimum without being oversized
+  height: $touch-target-min;
+  width: 100%;
+  padding-inline: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  // 1rem (16px) is the iOS zoom threshold — do not go below this
+  font-size: 1rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  @include sm-up {
+    // More generous height once keyboard is less of a concern
+    height: $input-height; // 56px
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted, #9ca3af);
+  }
+
+  &:disabled {
+    background: var(--color-bg-subtle);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.field-select {
+  cursor: pointer;
+  // Keep native appearance so Arabic options render correctly
+  appearance: auto;
+}
+
+// Number and phone inputs: always LTR data, RTL-safe label alignment
+input[type='number'],
+input[type='tel'] {
+  direction: ltr;
+  text-align: start; // start = left in LTR; aligns with label in both dirs
+}
+
+// ─────────────────────────────────────────
+// HELPER & ERROR TEXT
+// ─────────────────────────────────────────
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  // Render hint below the input, before the error, via DOM order in HTML
+}
+
+.field-error {
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &::before {
+    content: '⚠';
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+}
+
+// ─────────────────────────────────────────
+// BOTTOM ACTION BAR
+// Mobile: sticky, full-width, stacked equal buttons
+// sm+: static, right-aligned, auto-sized buttons
+// ─────────────────────────────────────────
+.action-bar {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  padding-block-end: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+
+  @include sm-up {
+    // Detach from bottom of viewport — form is short enough to not need it
+    position: static;
+    border: none;
+    padding: var(--spacing-md) 0;
+    justify-content: flex-end;
+
+    // Constrain to same width as form body
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  @include md-up {
+    max-width: 640px;
+    padding: var(--spacing-lg) 0;
+  }
+}
+
+// ─────────────────────────────────────────
+// BUTTONS
+// ─────────────────────────────────────────
+
+// Shared base
+%action-btn-base {
+  // Mobile: full touch target height
+  height: $touch-target-min;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background $transition-fast, opacity $transition-fast;
+
+  @include sm-up {
+    height: $button-height; // 56px
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.btn-cancel {
+  @extend %action-btn-base;
+  // Mobile: takes up 1/3 of the bar
+  flex: 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-bg-subtle);
+    }
+  }
+
+  @include sm-up {
+    // Fixed size on desktop — no need to stretch
+    flex: unset;
+    min-width: 120px;
+  }
+}
+
+.btn-save {
+  @extend %action-btn-base;
+  // Mobile: takes up 2/3 of the bar — primary action gets more space
+  flex: 2;
+  border: none;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-primary-dark, #1d4ed8);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  @include sm-up {
+    flex: unset;
+    min-width: 160px;
+  }
+}
+
+// ─────────────────────────────────────────
+// SPINNER
+// Reuses global @keyframes spin from styles.scss —
+// no duplicate keyframe definition needed here.
+// ─────────────────────────────────────────
+.btn-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+
+  &::before {
+    content: '⟳';
+    display: inline-block;
+    animation: spin 0.7s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 1.5s;
+    }
+  }
+}
+.field-select {
+  direction: inherit; // respects parent RTL
+  min-height: 44px; // touch-friendly
+  font-size: 1rem;
+  box-sizing: border-box;
+  -webkit-appearance: none; // iOS Safari
+  appearance: none;
+}
+
+.field-input[type="number"] {
+  min-height: 44px;
+  font-size: 1rem;
+}
+// ─────────────────────────────────────────
+// MEAL TYPE (RADIO CARDS)
+// Mobile-first — stacked selectable cards
+// ─────────────────────────────────────────
+.meal-type-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+
+  @include sm-up {
+    gap: var(--spacing-md);
+  }
+}
+
+.meal-type-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+  cursor: pointer;
+  transition: border-color $transition-fast,
+              box-shadow $transition-fast,
+              background $transition-fast;
+
+  // Touch friendly
+  min-height: $touch-target-min;
+
+  // Hide native radio
+  input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--color-primary);
+      background: var(--color-bg-subtle);
+    }
+  }
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
+  &--selected {
+    border-color: var(--color-primary);
+    background: rgba(37, 99, 235, 0.05);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  }
+}
+
+.meal-type-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.meal-type-desc {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+// ─────────────────────────────────────────
+// INFO / WARNING BANNERS
+// ─────────────────────────────────────────
+.warning-banner,
+.info-banner {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border: 1px solid;
+}
+
+.warning-banner {
+  background: rgba(239, 68, 68, 0.05);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--color-danger);
+}
+
+.info-banner {
+  background: rgba(37, 99, 235, 0.05);
+  border-color: rgba(37, 99, 235, 0.25);
+  color: var(--color-primary);
+}

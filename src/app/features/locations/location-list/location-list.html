@@ -1,0 +1,27 @@
+<div class="location-list">
+  <div class="page-header">
+    <h1>الاماكن</h1>
+    <button class="create-button" (click)="onCreate()">
+      <span class="material-icons">اضافه</span>
+      <span>مكان جديد</span>
+    </button>
+  </div>
+
+  <div class="content-card">
+    <app-table
+      [columns]="columns"
+      [data]="locations()"
+      [loading]="loading()"
+      (actionClick)="onActionClick($event)"
+    ></app-table>
+  </div>
+
+  <app-confirm-dialog
+    [show]="showDeleteDialog()"
+    [title]="'حذف الموقع'"
+    [message]="'هل أنت متأكد من حذف ' + locationToDelete()?.name + '؟ لا يمكن التراجع عن هذا الإجراء.'"    [confirmText]="'Delete'"
+    [confirmText]="'حذف'"
+    [cancelText]="'إلغاء'"
+    (confirmed)="onDeleteConfirm($event)"
+  ></app-confirm-dialog>
+</div>

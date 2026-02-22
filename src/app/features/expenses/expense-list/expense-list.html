@@ -1,0 +1,141 @@
+<!-- src/app/features/expenses/expense-list/expense-list.component.html -->
+
+<div class="expense-list">
+
+  <!-- ── Page header ────────────────────────────────────────── -->
+  <div class="page-header">
+    <h1 class="page-title">المصاريف</h1>
+    <div class="header-actions">
+      <button class="btn-export" (click)="onExport()" [disabled]="exporting()" title="تصدير إلى Excel">
+        <span *ngIf="!exporting()">📊 تصدير</span>
+        <span *ngIf="exporting()">⟳ جارٍ...</span>
+      </button>
+      <button *ngIf="canCreate()" class="btn-create" (click)="onCreate()">
+        + إضافة مصروف
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Filters section ────────────────────────────────────── -->
+  <div class="filters-section">
+
+    <!-- Quick date range buttons -->
+    <div class="quick-ranges">
+      <button *ngFor="let r of quickRanges" class="quick-btn" (click)="setQuickRange(r.getValue())">
+        {{ r.label }}
+      </button>
+    </div>
+
+    <!-- Date range inputs -->
+    <div class="date-range">
+      <div class="date-field">
+        <label class="date-label" for="startDate">من</label>
+        <input id="startDate" type="date" class="date-input" [value]="startDate()"
+          (change)="onDateRangeChange($any($event.target).value, endDate())" inputmode="none" autocomplete="off"
+          dir="ltr" />
+      </div>
+      <div class="date-field">
+        <label class="date-label" for="endDate">إلى</label>
+        <input id="endDate" type="date" class="date-input" [value]="endDate()"
+          (change)="onDateRangeChange(startDate(), $any($event.target).value)" inputmode="none" autocomplete="off"
+          dir="ltr" />
+      </div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="filter-group">
+      <label for="categoryFilter" class="filter-label">الفئة</label>
+      <select id="categoryFilter" class="filter-select" [value]="selectedCategory()"
+        (change)="onCategoryFilter($any($event.target).value)" aria-label="اختر الفئة" autocomplete="off"
+        inputmode="none">
+        <option value="" disabled selected>اختر الفئة</option>
+        <option *ngFor="let opt of categoryOptions" [value]="opt.value">
+          {{ opt.label }}
+        </option>
+      </select>
+    </div>
+
+
+    <!-- Clear filters -->
+    <button *ngIf="hasActiveFilters()" class="btn-clear" (click)="clearFilters()">
+      ✕ مسح الفلاتر
+    </button>
+
+  </div>
+
+  <!-- ── Loading ─────────────────────────────────────────────── -->
+  <div *ngIf="loading()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <!-- ── Empty state ─────────────────────────────────────────── -->
+  <app-empty-state *ngIf="!loading() && expenses().length === 0" message="لا توجد مصاريف" icon="💸" />
+
+  <!-- ── Desktop table ───────────────────────────────────────── -->
+  <div *ngIf="!loading() && expenses().length > 0" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>الاسم</th>
+          <th>الفئة</th>
+          <th>المبلغ</th>
+          <th>الوصف</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let exp of expenses(); trackBy: trackById">
+          <td class="date-cell">{{ formatDate(exp.date) }}</td>
+          <td class="name-cell">{{ exp.name }}</td>
+          <td>
+            <span class="cat-badge" [ngClass]="getCategoryClass(exp.category)">
+              {{ getCategoryLabel(exp.category) }}
+            </span>
+          </td>
+          <td class="amount-cell">{{ formatAmount(exp.amount) }} ج.م</td>
+          <td class="desc-cell">{{ exp.description || '—' }}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon btn-icon--edit" (click)="onEdit(exp)" title="تعديل">✏️</button>
+              <button *ngIf="canDelete()" class="btn-icon btn-icon--delete" (click)="onDelete(exp)"
+                [disabled]="deletingId() === exp.id" title="حذف">
+                <span *ngIf="deletingId() !== exp.id">🗑️</span>
+                <span *ngIf="deletingId() === exp.id">⟳</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Mobile cards ────────────────────────────────────────── -->
+  <div *ngIf="!loading() && expenses().length > 0" class="cards-wrap">
+    <div class="expense-card" *ngFor="let exp of expenses(); trackBy: trackById">
+      <div class="card-header">
+        <div class="card-date">{{ formatDate(exp.date) }}</div>
+        <span class="cat-badge" [ngClass]="getCategoryClass(exp.category)">
+          {{ getCategoryLabel(exp.category) }}
+        </span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">{{ exp.name }}</h3>
+        <p class="card-amount">{{ formatAmount(exp.amount) }} ج.م</p>
+        <p *ngIf="exp.description" class="card-desc">{{ exp.description }}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn-secondary" (click)="onEdit(exp)">✏️ تعديل</button>
+        <button *ngIf="canDelete()" class="btn-danger" (click)="onDelete(exp)" [disabled]="deletingId() === exp.id">
+          <span *ngIf="deletingId() !== exp.id">🗑️ حذف</span>
+          <span *ngIf="deletingId() === exp.id">⟳ جارٍ...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pagination ──────────────────────────────────────────── -->
+  <app-pagination *ngIf="!loading() && totalPages() > 1" [currentPage]="currentPage()" [totalPages]="totalPages()"
+    [totalItems]="totalItems()" (pageChange)="onPageChange($event)" />
+
+</div>

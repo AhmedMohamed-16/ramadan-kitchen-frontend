@@ -1,0 +1,43 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>مطبخ رمضان</h1>
+      <p>نظام الإدارة</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" formControlName="email" placeholder="أدخل بريدك الإلكتروني"
+          [class.error]="email?.invalid && email?.touched" autofocus />
+        <div class="error-message" *ngIf="email?.invalid && email?.touched">
+          <span *ngIf="email?.errors?.['required']">البريد الإلكتروني مطلوب</span>
+          <span *ngIf="email?.errors?.['email']">يرجى إدخال بريد إلكتروني صحيح</span>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" formControlName="password" placeholder="أدخل كلمة المرور"
+          [class.error]="password?.invalid && password?.touched" />
+        <div class="error-message" *ngIf="password?.invalid && password?.touched">
+          <span *ngIf="password?.errors?.['required']">كلمة المرور مطلوبة</span>
+          <span *ngIf="password?.errors?.['minlength']">كلمة المرور يجب أن تكون 6 أحرف على الأقل</span>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="form-error" *ngIf="errorMessage()">
+        {{ errorMessage() }}
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-button" [disabled]="loading()">
+        <span *ngIf="!loading()">تسجيل الدخول</span>
+        <span *ngIf="loading()" class="spinner"></span>
+      </button>
+    </form>
+  </div>
+</div>

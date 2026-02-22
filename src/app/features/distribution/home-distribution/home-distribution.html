@@ -1,0 +1,183 @@
+<!-- src/app/features/distribution/home-distribution/home-distribution.html -->
+
+<div class="home-dist-screen">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar__title">
+      <h1 class="screen-title">🏠 وجبات البيوت</h1>
+    </div>
+    <div class="top-bar__date">
+      <label class="date-label" for="homeDistDate">التاريخ</label>
+      <input id="homeDistDate" type="date" class="date-input"
+        [value]="selectedDate()" [max]="todayDate()"
+        (change)="onDateChange($any($event.target).value)"
+        inputmode="none" autocomplete="off" dir="ltr" />
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTERS -->
+  <div class="search-wrap">
+    <div class="search-field">
+      <span class="search-icon">🔍</span>
+      <input type="search" class="search-input"
+        placeholder="ابحث بالاسم أو اسم الشهرة أو رقم الهاتف..."
+        [value]="searchTerm()"
+        (input)="onSearchInput($any($event.target).value)"
+        autocomplete="off" inputmode="search" autofocus />
+      <button *ngIf="searchTerm()" class="search-clear"
+        (click)="clearSearch()" aria-label="مسح البحث">✕</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"
+      [value]="selectedLocationId()"
+      (change)="onLocationFilter($any($event.target).value)">
+      <option value="">كل المناطق</option>
+      <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+    </select>
+
+    <div class="status-chips">
+      <button class="chip" [class.chip--active]="selectedStatus() === 'ALL'"
+        (click)="onStatusFilter('ALL')">الكل</button>
+      <button class="chip chip--pending" [class.chip--active]="selectedStatus() === 'PENDING'"
+        (click)="onStatusFilter('PENDING')">لم يسجّل</button>
+      <button class="chip chip--delivered" [class.chip--active]="selectedStatus() === 'DONE'"
+        (click)="onStatusFilter('DONE')">تم ✓</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="pageLoading()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <!-- EMPTY -->
+  <div *ngIf="!pageLoading() && filteredRows().length === 0" class="empty-state">
+    <span class="empty-icon">🏠</span>
+    <p class="empty-msg">لا توجد نتائج</p>
+  </div>
+
+  <!-- CARDS LIST -->
+  <div class="allocations-list" *ngIf="!pageLoading() && filteredRows().length > 0">
+    <div *ngFor="let row of filteredRows(); trackBy: trackByRow"
+      class="alloc-card"
+      [class.card--delivered]="row.delivery !== null"
+      [class.card--pending]="row.delivery === null"
+      [class.alloc-card--updating]="updatingId() === row.beneficiary.id"
+      (click)="onOpenModal(row)"
+      role="button" tabindex="0"
+      [attr.aria-label]="'تفاصيل ' + row.beneficiary.fullName"
+      (keydown.enter)="onOpenModal(row)">
+
+      <div class="card-status-strip"></div>
+
+      <div class="card-body">
+        <div class="card-info">
+          <h3 class="card-name">{{ getDisplayName(row.beneficiary) }}</h3>
+          <a [href]="'tel:' + row.beneficiary.phone" class="card-phone"
+            (click)="$event.stopPropagation()">{{ row.beneficiary.phone }}</a>
+          <div class="card-badges">
+            <span class="loc-badge">{{ row.beneficiary.location?.name }}</span>
+            <span class="meals-badge">{{ row.beneficiary.maxMealsPerDay }} وجبات</span>
+          </div>
+          <!-- لو سجّل — اعرض تفاصيل الاستلام -->
+          <div *ngIf="row.delivery" class="delivery-info">
+            <span class="delivery-meals">✓ استلم {{ row.delivery.mealsDelivered }} وجبات</span>
+            <span *ngIf="row.delivery.notes" class="delivery-notes">{{ row.delivery.notes }}</span>
+          </div>
+        </div>
+
+        <div class="card-actions" (click)="$event.stopPropagation()">
+          <span *ngIf="row.delivery !== null" class="status-label card--delivered">
+            ✓ تم
+          </span>
+
+          <div class="quick-btns" *ngIf="row.delivery === null">
+            <button class="btn-deliver"
+              (click)="onQuickDeliver(row, $event)"
+              [disabled]="updatingId() === row.beneficiary.id"
+              title="تسجيل استلام بعدد الوجبات الكامل">
+              <span *ngIf="updatingId() !== row.beneficiary.id">✓ تم</span>
+              <span *ngIf="updatingId() === row.beneficiary.id" class="btn-spinner">⟳</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /home-dist-screen -->
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar" *ngIf="!pageLoading() && allRows().length > 0">
+  <div class="summary-item">
+    <span class="summary-num">{{ summary().total }}</span>
+    <span class="summary-lbl">الكل</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item summary-item--delivered">
+    <span class="summary-num">{{ summary().done }}</span>
+    <span class="summary-lbl">تم</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item summary-item--pending">
+    <span class="summary-num">{{ summary().pending }}</span>
+    <span class="summary-lbl">لم يسجّل</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <span class="summary-num">{{ summary().meals }}</span>
+    <span class="summary-lbl">وجبة</span>
+  </div>
+</div>
+
+<!-- MODAL — تسجيل بعدد وجبات مختلف -->
+<div class="modal-overlay" *ngIf="modalOpen()" (click)="onCloseModal()">
+  <div class="modal" (click)="$event.stopPropagation()"
+    role="dialog" aria-modal="true">
+
+    <div class="modal-header">
+      <div class="modal-header__info">
+        <h2 class="modal-name">{{ getDisplayName(modalRow()!.beneficiary) }}</h2>
+        <a [href]="'tel:' + modalRow()!.beneficiary.phone" class="modal-phone">
+          {{ modalRow()!.beneficiary.phone }}
+        </a>
+      </div>
+      <button class="modal-close" (click)="onCloseModal()" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="modal-badges">
+      <span class="loc-badge">{{ modalRow()!.beneficiary.location?.name }}</span>
+      <span class="meals-badge">الحد الأقصى: {{ modalRow()!.beneficiary.maxMealsPerDay }} وجبات</span>
+    </div>
+
+    <form [formGroup]="modalForm" class="modal-form" novalidate>
+      <div class="modal-field">
+        <label class="modal-label" for="modalMeals">عدد الوجبات المسلّمة</label>
+        <input id="modalMeals" type="number" class="modal-input"
+          formControlName="mealsDelivered"
+          [min]="1" [max]="modalRow()!.beneficiary.maxMealsPerDay"
+          inputmode="numeric" />
+        <span *ngIf="modalForm.get('mealsDelivered')?.invalid && modalForm.get('mealsDelivered')?.touched"
+          class="modal-error">
+          يجب أن يكون بين 1 و {{ modalRow()!.beneficiary.maxMealsPerDay }}
+        </span>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="modalNotes">ملاحظات (اختياري)</label>
+        <textarea id="modalNotes" class="modal-textarea"
+          formControlName="notes" rows="2" placeholder="أي ملاحظات..."></textarea>
+      </div>
+    </form>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="onCloseModal()" [disabled]="modalSaving()">إلغاء</button>
+      <button class="btn-save" (click)="onSaveModal()" [disabled]="modalSaving() || modalForm.invalid">
+        <span *ngIf="!modalSaving()">حفظ</span>
+        <span *ngIf="modalSaving()">⟳ جارٍ الحفظ...</span>
+      </button>
+    </div>
+  </div>
+</div>

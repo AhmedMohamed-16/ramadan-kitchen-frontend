@@ -1,0 +1,455 @@
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ─────────────────────────────────────────
+// PAGE WRAPPER
+// width: 100% ensures it never exceeds parent .content
+// overflow-x: hidden clips any internal overflow
+// ─────────────────────────────────────────
+.period-report-container {
+  width: 100%;
+  max-width: 100%; // never exceed parent
+  overflow-x: hidden; // clip internal overflow — fixes sidebar toggle bug
+  padding: var(--spacing-md);
+  box-sizing: border-box;
+
+  @include md-up {
+    max-width: 960px;
+    margin-inline: auto;
+    padding: var(--spacing-lg);
+  }
+
+  @include lg-up {
+    max-width: $breakpoint-xl;
+    padding: var(--spacing-xl);
+  }
+}
+
+// ─────────────────────────────────────────
+// HEADER
+// ─────────────────────────────────────────
+.header {
+  margin-block-end: var(--spacing-lg);
+  text-align: center;
+
+  @include md-up {
+    margin-block-end: var(--spacing-xl);
+  }
+}
+
+// ─────────────────────────────────────────
+// FILTER SECTION
+// ─────────────────────────────────────────
+.filter-section {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-block-end: var(--spacing-lg);
+
+  @include md-up {
+    padding: var(--spacing-lg);
+    margin-block-end: var(--spacing-xl);
+  }
+}
+
+// ─────────────────────────────────────────
+// DATE RANGE
+// ─────────────────────────────────────────
+.date-range {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+  margin-block-end: var(--spacing-md);
+
+  @include sm-up {
+    grid-template-columns: 1fr 1fr;
+    margin-block-end: var(--spacing-lg);
+  }
+}
+
+.date-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.date-input-label {
+  font-size: $font-size-small;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.date-input-field {
+  min-height: $touch-target-min;
+  width: 100%;
+  padding-inline: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+  transition: border-color $transition-fast, box-shadow $transition-fast;
+
+  @include sm-up {
+    min-height: $input-height;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  &:disabled {
+    background: var(--color-bg-subtle);
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+// ─────────────────────────────────────────
+// QUICK RANGE BUTTONS
+// ─────────────────────────────────────────
+.quick-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-block-end: var(--spacing-md);
+
+  @include sm-up {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-block-end: var(--spacing-lg);
+  }
+}
+
+// ─────────────────────────────────────────
+// ACTION BUTTONS
+// ─────────────────────────────────────────
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+
+  @include sm-up {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+// ─────────────────────────────────────────
+// BUTTON BASE
+// ─────────────────────────────────────────
+.btn {
+  @include button-base;
+  width: 100%;
+  font-weight: 600;
+
+  @include sm-up {
+    width: auto;
+  }
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover { background: #1d4ed8; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover {
+      background: var(--color-bg-subtle);
+      border-color: var(--color-gray);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ─────────────────────────────────────────
+// ERROR MESSAGE
+// ─────────────────────────────────────────
+.error-message {
+  background: #fecaca;
+  color: #991b1b;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  margin-block-start: var(--spacing-md);
+  font-size: $font-size-small;
+  border-inline-start: 4px solid $danger-color;
+}
+
+// ─────────────────────────────────────────
+// REPORT CONTENT
+// ─────────────────────────────────────────
+.report-content {
+  animation: fadeIn 0.3s ease-out;
+  width: 100%;
+  min-width: 0; // prevent flex blowout
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; translate: 0 10px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+// ─────────────────────────────────────────
+// CARDS
+// ─────────────────────────────────────────
+.card {
+  @include card;
+  padding: var(--spacing-md);
+  margin-block-end: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  // Prevent card from overflowing its container
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  @include md-up {
+    padding: var(--spacing-lg);
+    margin-block-end: var(--spacing-lg);
+  }
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-block: 0 var(--spacing-md);
+  padding-block-end: var(--spacing-sm);
+  border-block-end: 2px solid var(--color-border);
+
+  @include sm-up { font-size: 20px; }
+  @include md-up { font-size: $font-size-heading; }
+}
+
+// ─────────────────────────────────────────
+// SUMMARY GRID
+// ─────────────────────────────────────────
+.summary-grid {
+  display: grid;
+  gap: var(--spacing-sm);
+  grid-template-columns: 1fr;
+
+  @include md-up {
+    gap: var(--spacing-md);
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg-up {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// ─────────────────────────────────────────
+// STAT ITEM
+// ─────────────────────────────────────────
+.stat-item {
+  background: var(--color-bg-subtle);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0; // prevent grid blowout
+
+  @include md-up { padding: var(--spacing-md); }
+
+  &.balance {
+    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+    border-color: #c8e6c9;
+
+    &:not(.positive) {
+      background: linear-gradient(135deg, #ffebee 0%, #fff3e0 100%);
+      border-color: #ffcdd2;
+    }
+  }
+
+  &.main-stat {
+    background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+    border-color: #d4d4e8;
+
+    @include md-up { grid-column: span 2; }
+    @include lg-up { grid-column: span 1; }
+  }
+}
+
+.stat-label {
+  font-size: $font-size-small;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: start;
+  // Prevent long currency strings from overflowing
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include md-up { font-size: 1.5rem; }
+
+  &.large {
+    font-size: 1.6rem;
+    color: var(--color-primary);
+    @include md-up { font-size: 2rem; }
+  }
+}
+
+.stat-count {
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #9ca3af);
+  font-weight: 500;
+}
+
+.stat-icon {
+  font-size: 1.25rem;
+  @include md-up { font-size: 1.5rem; }
+}
+
+// ─────────────────────────────────────────
+// BENEFICIARIES TABLE
+// KEY FIX: table-wrapper must NOT use negative margins on mobile
+// because that caused it to overflow the parent and expand the page width,
+// which made the top-bar unclickable (content layer sat on top of it).
+// ─────────────────────────────────────────
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  // Scrolls horizontally within the card — does NOT expand the page
+  box-sizing: border-box;
+}
+
+.beneficiaries-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 480px; // table scrolls inside wrapper, not page
+
+  thead {
+    background: var(--color-bg-subtle);
+    border-block-end: 2px solid var(--color-border);
+  }
+
+  th {
+    padding: var(--spacing-sm);
+    text-align: start;
+    font-size: $font-size-small;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+
+    @include md-up { padding: var(--spacing-sm) var(--spacing-md); }
+  }
+
+  tbody tr {
+    border-block-end: 1px solid var(--color-border);
+    transition: background $transition-fast;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: var(--color-bg-subtle); }
+    }
+
+    &:last-child td { border-block-end: none; }
+  }
+
+  td {
+    padding: var(--spacing-sm);
+    font-size: $font-size-small;
+    color: var(--color-text-primary);
+    vertical-align: middle;
+
+    @include md-up { padding: var(--spacing-sm) var(--spacing-md); }
+  }
+}
+
+.beneficiary-name {
+  font-weight: 600;
+}
+
+.beneficiary-phone {
+  color: var(--color-text-secondary);
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.times-served,
+.total-meals {
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+// ─────────────────────────────────────────
+// EMPTY STATES
+// ─────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-lg) var(--spacing-md);
+  color: var(--color-text-secondary);
+
+  p { margin: 0; font-size: $font-size-small; }
+}
+
+.empty-state-large {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--spacing-xl) var(--spacing-md);
+  color: var(--color-text-secondary);
+}
+
+.empty-icon {
+  font-size: 3.5rem;
+  margin-block-end: var(--spacing-md);
+  @include sm-up { font-size: 4rem; }
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-block: 0 var(--spacing-xs);
+
+  @include sm-up { font-size: 20px; }
+  @include md-up { font-size: $font-size-heading; }
+}
+
+.empty-description {
+  font-size: $font-size-small;
+  margin: 0;
+  @include sm-up { font-size: $font-size-body; }
+}

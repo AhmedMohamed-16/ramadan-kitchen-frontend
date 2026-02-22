@@ -1,0 +1,199 @@
+<!-- src/app/features/beneficiaries/beneficiary-list/beneficiary-list.component.html -->
+
+<div class="beneficiary-list">
+
+  <!-- ── Page Header ─────────────────────────────────────────── -->
+  <div class="page-header">
+    <h1 class="page-title">المستفيدون</h1>
+    <span class="page-subtitle" *ngIf="totalItems() > 0">
+      {{ totalItems() }} مستفيد
+    </span>
+  </div>
+
+  <!-- ── Search Bar ──────────────────────────────────────────── -->
+  <div class="search-section">
+    <app-search-bar
+      placeholder="ابحث بالاسم أو اسم الشهرة أو رقم الهاتف..."
+      [debounceTime]="300"
+      (searchChange)="onSearch($event)" />
+  </div>
+
+  <!-- ── Filters ────────────────────────────────────────────── -->
+  <div class="filters-section">
+
+    <!-- Location filter -->
+    <div class="filter-group">
+      <label for="locationFilter" class="filter-label">المنطقة</label>
+      <select id="locationFilter" class="filter-select"
+        [value]="selectedLocationId()"
+        (change)="onLocationFilter($any($event.target).value)"
+        autocomplete="off" inputmode="none">
+        <option value="">كل المناطق</option>
+        <option *ngFor="let loc of locations()" [value]="loc.id">
+          {{ loc.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- mealType filter — بدل needLevel -->
+    <div class="filter-group">
+      <label for="mealTypeFilter" class="filter-label">نوع الوجبة</label>
+      <select id="mealTypeFilter" class="filter-select"
+        [value]="selectedMealType()"
+        (change)="onMealTypeFilter($any($event.target).value)"
+        autocomplete="off" inputmode="none">
+        <option *ngFor="let opt of mealTypeOptions" [value]="opt.value">
+          {{ opt.label }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Active status chips -->
+    <div class="filter-group">
+      <label class="filter-label">الحالة</label>
+      <div class="status-chips">
+        <button type="button" class="chip"
+          [class.chip--active]="selectedIsActive() === null"
+          (click)="onActiveFilter(null)">الكل</button>
+        <button type="button" class="chip"
+          [class.chip--active]="selectedIsActive() === true"
+          (click)="onActiveFilter(true)">نشط</button>
+        <button type="button" class="chip"
+          [class.chip--active]="selectedIsActive() === false"
+          (click)="onActiveFilter(false)">غير نشط</button>
+      </div>
+    </div>
+
+    <button *ngIf="hasActiveFilters()" type="button"
+      class="btn-clear-filters" (click)="clearFilters()">
+      ✕ مسح الفلاتر
+    </button>
+
+  </div>
+
+  <!-- ── Loading ─────────────────────────────────────────────── -->
+  <div *ngIf="loading()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <!-- ── Empty State ─────────────────────────────────────────── -->
+  <app-empty-state
+    *ngIf="!loading() && beneficiaries().length === 0"
+    message="لا يوجد مستفيدون" icon="👥" />
+
+  <!-- ── Desktop Table ───────────────────────────────────────── -->
+  <div *ngIf="!loading() && beneficiaries().length > 0" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم الكامل</th>
+          <th>الهاتف</th>
+          <th>المنطقة</th>
+          <th>نوع الوجبة</th><!-- بدل مستوى الاحتياج -->
+          <th>الأطفال</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let b of beneficiaries(); trackBy: trackById">
+          <!-- الاسم + اسم الشهرة -->
+          <td class="name-cell">
+            {{ b.fullName }}
+            <span *ngIf="b.nickName" class="nick-name">({{ b.nickName }})</span>
+          </td>
+          <td>
+            <a [href]="'tel:' + b.phone" class="phone-link">{{ b.phone }}</a>
+          </td>
+          <td>
+            <span class="location-badge">{{ b.location?.name ?? '—' }}</span>
+          </td>
+          <!-- mealType badge بدل need-badge -->
+          <td>
+            <span class="meal-badge" [ngClass]="getMealTypeClass(b.mealType)">
+              {{ getMealTypeLabel(b.mealType) }}
+            </span>
+          </td>
+          <td class="center-cell">{{ b.numberOfChildren }}</td>
+          <td class="center-cell">
+            <button class="toggle-btn"
+              [class.toggle-btn--active]="b.isActive"
+              [disabled]="togglingId() === b.id"
+              (click)="onToggleStatus(b)"
+              [title]="b.isActive ? 'تعطيل' : 'تفعيل'">
+              <span *ngIf="togglingId() !== b.id">
+                {{ b.isActive ? '✓ نشط' : '✗ معطّل' }}
+              </span>
+              <span *ngIf="togglingId() === b.id" class="toggling-spinner">⟳</span>
+            </button>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon btn-icon--edit" (click)="onEdit(b)" title="تعديل">✏️</button>
+              <!-- زر الجدول يظهر فقط لمستفيدي المطبخ -->
+              <button *ngIf="b.mealType === 'KITCHEN'"
+                class="btn-icon btn-icon--schedule"
+                (click)="onViewSchedule(b)" title="الجدول">📅</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Mobile Cards ────────────────────────────────────────── -->
+  <div *ngIf="!loading() && beneficiaries().length > 0" class="cards-wrap">
+    <div class="beneficiary-card" *ngFor="let b of beneficiaries(); trackBy: trackById">
+      <div class="card-header">
+        <div>
+          <h3 class="card-name">
+            {{ b.fullName }}
+            <span *ngIf="b.nickName" class="nick-name">({{ b.nickName }})</span>
+          </h3>
+          <a [href]="'tel:' + b.phone" class="card-phone">{{ b.phone }}</a>
+        </div>
+        <button class="toggle-btn"
+          [class.toggle-btn--active]="b.isActive"
+          [disabled]="togglingId() === b.id"
+          (click)="onToggleStatus(b)">
+          <span *ngIf="togglingId() !== b.id">{{ b.isActive ? 'نشط' : 'معطّل' }}</span>
+          <span *ngIf="togglingId() === b.id">⟳</span>
+        </button>
+      </div>
+
+      <div class="card-meta">
+        <span class="location-badge">{{ b.location?.name ?? '—' }}</span>
+        <span class="meal-badge" [ngClass]="getMealTypeClass(b.mealType)">
+          {{ getMealTypeLabel(b.mealType) }}
+        </span>
+        <span class="children-badge">{{ b.numberOfChildren }} أطفال</span>
+      </div>
+
+      <div class="card-actions">
+        <button *ngIf="b.mealType === 'KITCHEN'"
+          class="btn-secondary" (click)="onViewSchedule(b)">
+          📅 الجدول
+        </button>
+        <button class="btn-primary" (click)="onEdit(b)">
+          ✏️ تعديل
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pagination ──────────────────────────────────────────── -->
+  <app-pagination
+    *ngIf="!loading() && totalPages() > 1"
+    [currentPage]="currentPage()"
+    [totalPages]="totalPages()"
+    [totalItems]="totalItems()"
+    (pageChange)="onPageChange($event)" />
+
+  <!-- ── FAB ─────────────────────────────────────────────────── -->
+  <button *ngIf="isAdminOrAccountant()"
+    class="fab" (click)="onCreate()"
+    title="إضافة مستفيد" aria-label="إضافة مستفيد">
+    +
+  </button>
+
+</div>

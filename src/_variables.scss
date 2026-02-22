@@ -1,0 +1,68 @@
+// _variables.scss
+
+// ─────────────────────────────────────────
+// Color Palette
+// ─────────────────────────────────────────
+$primary-color:  #2563eb;
+$success-color:  #10b981;
+$warning-color:  #f59e0b;
+$danger-color:   #ef4444;
+$gray-color:     #6b7280;
+$gray-light:     #f3f4f6;
+$gray-dark:      #1f2937;
+
+// ─────────────────────────────────────────
+// Typography
+// ─────────────────────────────────────────
+$font-family-base:    'Cairo', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+$font-size-display:   32px;
+$font-size-heading:   24px;
+$font-size-body:      16px;
+$font-size-small:     14px;
+
+// ─────────────────────────────────────────
+// Spacing
+// ─────────────────────────────────────────
+$spacing-xs:  4px;
+$spacing-sm:  8px;
+$spacing-md:  16px;
+$spacing-lg:  24px;
+$spacing-xl:  32px;
+
+// ─────────────────────────────────────────
+// Touch Targets (Mobile-First)
+// ─────────────────────────────────────────
+$touch-target-min: 44px;
+$button-height:    56px;
+$input-height:     56px;
+
+// ─────────────────────────────────────────
+// Breakpoints — mobile-first (min-width)
+//
+// ADDED: $breakpoint-xs (576px) for small tablets / large phones.
+// ADDED: $breakpoint-sm is renamed from 640px → 576px to match the
+//        standard Bootstrap/Tailwind "sm" convention and align with
+//        the component SCSS breakpoints (576 / 768 / 992 / 1200).
+// CHANGED: $breakpoint-lg 1024px → 992px  (small desktops)
+// ADDED: $breakpoint-xl stays 1280px; $breakpoint-xxl added at 1200px
+//        as an intermediate step for large screens.
+//
+// Old → New mapping (for find-and-replace across the project):
+//   $breakpoint-sm (640px) → $breakpoint-xs (576px)
+//   $breakpoint-md (768px) → unchanged
+//   $breakpoint-lg (1024px) → $breakpoint-lg (992px)
+//   $breakpoint-xl (1280px) → unchanged ($breakpoint-xl)
+// ─────────────────────────────────────────
+$breakpoint-xs:  576px;   // NEW  — small tablets / large phones
+$breakpoint-sm:  576px;   // ALIAS kept for backward-compat (= xs)
+$breakpoint-md:  768px;   // tablets (unchanged)
+$breakpoint-lg:  992px;   // CHANGED from 1024px → small desktops
+$breakpoint-xl:  1200px;  // CHANGED from 1280px → large screens
+$breakpoint-xxl: 1400px;  // NEW  — extra-large (optional future use)
+
+// ─────────────────────────────────────────
+// Transitions
+// ─────────────────────────────────────────
+$transition-fast:   100ms ease-in-out;
+$transition-normal: 200ms ease-in-out;
+$transition-slow:   300ms ease-in-out;

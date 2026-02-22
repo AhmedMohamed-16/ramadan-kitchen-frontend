@@ -1,0 +1,127 @@
+@import '../../../../variables';
+@import '../../../../mixins';
+
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
+  padding: $spacing-md;
+}
+
+.login-card {
+  @include card;
+  width: 100%;
+  max-width: 400px;
+  padding: $spacing-xl;
+
+  @include mobile-only {
+    padding: $spacing-lg;
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: $spacing-xl;
+
+  h1 {
+    font-size: $font-size-display;
+    color: $primary-color;
+    margin-bottom: $spacing-sm;
+
+    @include mobile-only {
+      font-size: 28px;
+    }
+  }
+
+  p {
+    color: $gray-color;
+    font-size: $font-size-body;
+    margin: 0;
+  }
+}
+
+.login-form {
+  width: 100%;
+}
+
+.form-group {
+  margin-bottom: $spacing-lg;
+
+  label {
+    display: block;
+    margin-bottom: $spacing-sm;
+    color: $gray-dark;
+    font-weight: 500;
+    font-size: $font-size-body;
+  }
+
+  input {
+    @include input-base;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+    }
+
+    &.error {
+      border-color: $danger-color;
+    }
+  }
+}
+
+.error-message {
+  margin-top: $spacing-sm;
+  color: $danger-color;
+  font-size: $font-size-small;
+}
+
+.form-error {
+  background-color: rgba($danger-color, 0.1);
+  color: $danger-color;
+  padding: $spacing-md;
+  border-radius: 8px;
+  margin-bottom: $spacing-lg;
+  font-size: $font-size-body;
+  text-align: center;
+}
+
+.submit-button {
+  @include button-base;
+  width: 100%;
+  background-color: $primary-color;
+  color: white;
+  font-weight: 600;
+  transition: all $transition-normal;
+
+  &:hover:not(:disabled) {
+    background-color: darken($primary-color, 10%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    background-color: $gray-color;
+    cursor: not-allowed;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,26 @@
+<div class="pagination" dir="rtl">
+  <div class="pagination-info">
+    <span>صفحة {{ currentPage$() }} من {{ totalPages$() }}</span>
+    <span class="total-items">({{ totalItems$() }} إجمالي)</span>
+  </div>
+
+  <div class="pagination-controls">
+    <button
+      class="pagination-button"
+      [disabled]="!hasPrevious()"
+      (click)="previousPage()"
+    >
+      <span class="material-icons">chevron_right</span>
+      <span class="button-text">السابق</span>
+    </button>
+
+    <button
+      class="pagination-button"
+      [disabled]="!hasNext()"
+      (click)="nextPage()"
+    >
+      <span class="button-text">التالي</span>
+      <span class="material-icons">chevron_left</span>
+    </button>
+  </div>
+</div>

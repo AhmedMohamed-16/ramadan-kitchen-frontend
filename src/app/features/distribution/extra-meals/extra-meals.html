@@ -1,0 +1,233 @@
+<!-- src/app/features/distribution/extra-meals/extra-meals.component.html -->
+
+<div class="overlay" (click)="onClose()">
+  <div class="modal" (click)="$event.stopPropagation()"
+    role="dialog" aria-modal="true" aria-label="وجبات إضافية">
+
+    <!-- ── Header ──────────────────────────────────────────────── -->
+    <div class="modal-header">
+      <h2 class="modal-title">🍽️ وجبات إضافية</h2>
+      <button class="btn-close" (click)="onClose()" [disabled]="saving()" aria-label="إغلاق">✕</button>
+    </div>
+
+    <!-- ── Tabs ────────────────────────────────────────────────── -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 0"
+        (click)="setTab(0)" role="tab" [attr.aria-selected]="activeTab() === 0">
+        مستفيد موجود
+      </button>
+      <button class="tab-btn" [class.tab-btn--active]="activeTab() === 1"
+        (click)="setTab(1)" role="tab" [attr.aria-selected]="activeTab() === 1">
+        عائلة جديدة
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB 0: Existing beneficiary
+    ═══════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab() === 0" class="tab-panel" role="tabpanel">
+
+      <!-- Search -->
+      <div class="field-group">
+        <label class="field-label">ابحث عن المستفيد</label>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" class="search-input"
+            placeholder="الاسم أو اسم الشهرة أو رقم الهاتف..."
+            [value]="searchTerm()"
+            (input)="onSearchInput($any($event.target).value)"
+            autocomplete="off" autofocus />
+          <button *ngIf="searchTerm()" class="search-clear"
+            (click)="clearSelection()" type="button" aria-label="مسح">✕</button>
+        </div>
+
+        <div *ngIf="searching()" class="search-spinner">⟳ جارٍ البحث...</div>
+
+        <!-- Results — needLevel badge محذوف، مealType badge بدلاً منه -->
+        <div *ngIf="searchResults().length > 0 && !selectedBeneficiary()" class="results-list">
+          <button *ngFor="let b of searchResults(); trackBy: trackById"
+            type="button" class="result-item" (click)="selectBeneficiary(b)">
+            <span class="result-name">{{ getDisplayName(b) }}</span>
+            <span class="result-meta">
+              {{ b.phone }}
+              <span class="meal-badge" [class.badge--kitchen]="b.mealType === 'KITCHEN'"
+                [class.badge--home]="b.mealType === 'HOME'">
+                {{ getMealTypeLabel(b.mealType) }}
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected card -->
+      <div *ngIf="selectedBeneficiary()" class="selected-card">
+        <div class="selected-card__info">
+          <span class="selected-name">{{ getDisplayName(selectedBeneficiary()!) }}</span>
+          <span class="selected-phone">{{ selectedBeneficiary()!.phone }}</span>
+        </div>
+        <div class="selected-card__badges">
+          <span class="loc-badge">{{ selectedBeneficiary()!.location?.name }}</span>
+          <span class="meal-badge"
+            [class.badge--kitchen]="selectedBeneficiary()!.mealType === 'KITCHEN'"
+            [class.badge--home]="selectedBeneficiary()!.mealType === 'HOME'">
+            {{ getMealTypeLabel(selectedBeneficiary()!.mealType) }}
+          </span>
+        </div>
+        <button class="btn-change" type="button" (click)="clearSelection()">تغيير</button>
+      </div>
+
+      <!-- Existing form -->
+      <form *ngIf="selectedBeneficiary()" [formGroup]="existingForm"
+        class="extra-form" (ngSubmit)="saveExisting()" novalidate>
+
+        <div class="field-group" [class.field-group--error]="isInvalid(existingForm, 'mealsGiven')">
+          <label class="field-label" for="exMeals">
+            عدد الوجبات المُعطاة <span class="required-star">*</span>
+          </label>
+          <input id="exMeals" type="number" class="field-input"
+            formControlName="mealsGiven" min="1" max="50" inputmode="numeric" />
+          <span *ngIf="isInvalid(existingForm, 'mealsGiven')" class="field-error">
+            {{ getError(existingForm, 'mealsGiven') }}
+          </span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="exNotes">ملاحظات (اختياري)</label>
+          <textarea id="exNotes" class="field-textarea"
+            formControlName="notes" rows="2" placeholder="أي ملاحظات..."></textarea>
+        </div>
+      </form>
+
+      <div *ngIf="!selectedBeneficiary() && searchResults().length === 0 && !searching() && !searchTerm()"
+        class="empty-hint">
+        <span>ابدأ بكتابة اسم المستفيد أو رقم هاتفه</span>
+      </div>
+    </div>
+    <!-- / TAB 0 -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         TAB 1: New family
+    ═══════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab() === 1" class="tab-panel" role="tabpanel">
+      <form [formGroup]="newFamilyForm" class="extra-form" novalidate>
+
+        <!-- Full name -->
+        <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'fullName')">
+          <label class="field-label" for="nfName">
+            الاسم الكامل <span class="required-star">*</span>
+          </label>
+          <input id="nfName" type="text" class="field-input"
+            formControlName="fullName" placeholder="اسم رب الأسرة" autofocus />
+          <span *ngIf="isInvalid(newFamilyForm, 'fullName')" class="field-error">
+            {{ getError(newFamilyForm, 'fullName') }}
+          </span>
+        </div>
+
+        <!-- Nick name — جديد -->
+        <div class="field-group">
+          <label class="field-label" for="nfNickName">اسم الشهرة (اختياري)</label>
+          <input id="nfNickName" type="text" class="field-input"
+            formControlName="nickName" placeholder="مثال: أبو علي" />
+        </div>
+
+        <!-- Phone -->
+        <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'phone')">
+          <label class="field-label" for="nfPhone">رقم الهاتف (اختياري)</label>
+          <input id="nfPhone" type="tel" class="field-input"
+            formControlName="phone" placeholder="+201XXXXXXXXX" dir="ltr" />
+          <span *ngIf="isInvalid(newFamilyForm, 'phone')" class="field-error">
+            {{ getError(newFamilyForm, 'phone') }}
+          </span>
+        </div>
+
+        <!-- Location -->
+        <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'locationId')">
+          <label class="field-label" for="nfLocation">
+            المنطقة <span class="required-star">*</span>
+          </label>
+          <select id="nfLocation" class="field-select" formControlName="locationId">
+            <option value="" disabled>اختر المنطقة</option>
+            <option *ngFor="let loc of locations()" [value]="loc.id">{{ loc.name }}</option>
+          </select>
+          <span *ngIf="isInvalid(newFamilyForm, 'locationId')" class="field-error">
+            {{ getError(newFamilyForm, 'locationId') }}
+          </span>
+        </div>
+
+        <!-- Children + mealType side by side -->
+        <div class="field-row">
+          <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'numberOfChildren')">
+            <label class="field-label" for="nfChildren">عدد الأطفال</label>
+            <input id="nfChildren" type="number" class="field-input"
+              formControlName="numberOfChildren" min="0" inputmode="numeric" />
+          </div>
+
+          <!-- mealType — بدل needLevel dropdown -->
+          <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'mealType')">
+            <label class="field-label">نوع الوجبة <span class="required-star">*</span></label>
+            <div class="meal-type-inline">
+              <label *ngFor="let opt of mealTypeOptions"
+                class="meal-type-opt"
+                [class.meal-type-opt--selected]="newFamilyForm.get('mealType')?.value === opt.value">
+                <input type="radio" formControlName="mealType" [value]="opt.value" />
+                {{ opt.label }}
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Max meals per day -->
+        <div class="field-group" [class.field-group--error]="isInvalid(newFamilyForm, 'maxMealsPerDay')">
+          <label class="field-label" for="nfMaxMeals">الحد الأقصى للوجبات اليومية</label>
+          <input id="nfMaxMeals" type="number" class="field-input"
+            formControlName="maxMealsPerDay" min="1" max="10" inputmode="numeric" />
+          <span *ngIf="isInvalid(newFamilyForm, 'maxMealsPerDay')" class="field-error">
+            {{ getError(newFamilyForm, 'maxMealsPerDay') }}
+          </span>
+        </div>
+
+        <!-- Meals given today -->
+        <div class="field-group highlight-field"
+          [class.field-group--error]="isInvalid(newFamilyForm, 'mealsGiven')">
+          <label class="field-label" for="nfMealsGiven">
+            الوجبات المُعطاة اليوم <span class="required-star">*</span>
+          </label>
+          <input id="nfMealsGiven" type="number" class="field-input"
+            formControlName="mealsGiven" min="1" max="50" inputmode="numeric" />
+          <span *ngIf="isInvalid(newFamilyForm, 'mealsGiven')" class="field-error">
+            {{ getError(newFamilyForm, 'mealsGiven') }}
+          </span>
+        </div>
+
+        <!-- Notes -->
+        <div class="field-group">
+          <label class="field-label" for="nfNotes">ملاحظات (اختياري)</label>
+          <textarea id="nfNotes" class="field-textarea"
+            formControlName="notes" rows="2" placeholder="أي ملاحظات..."></textarea>
+        </div>
+
+      </form>
+    </div>
+    <!-- / TAB 1 -->
+
+    <!-- ── Action bar ───────────────────────────────────────────── -->
+    <div class="modal-actions">
+      <button class="btn-cancel" type="button" (click)="onClose()" [disabled]="saving()">
+        إلغاء
+      </button>
+
+      <button *ngIf="activeTab() === 0" class="btn-save" type="button"
+        (click)="saveExisting()" [disabled]="saving() || !canSaveExisting()">
+        <span *ngIf="!saving()">حفظ الوجبات</span>
+        <span *ngIf="saving()">⟳ جارٍ الحفظ...</span>
+      </button>
+
+      <button *ngIf="activeTab() === 1" class="btn-save" type="button"
+        (click)="saveNewFamily()" [disabled]="saving() || !canSaveNewFamily()">
+        <span *ngIf="!saving()">إضافة وحفظ</span>
+        <span *ngIf="saving()">⟳ جارٍ الحفظ...</span>
+      </button>
+    </div>
+
+  </div>
+</div>

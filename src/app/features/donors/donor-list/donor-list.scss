@@ -1,0 +1,85 @@
+@import '../../../../variables';
+@import '../../../../mixins';
+
+// ════════════════════════════════════════════════════════════
+// PAGE WRAPPER
+// ════════════════════════════════════════════════════════════
+.donor-list {
+  padding: var(--spacing-md);
+
+  @include sm-up {
+    padding: var(--spacing-lg);
+  }
+
+  @include lg-up {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE HEADER
+// ════════════════════════════════════════════════════════════
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-block-end: var(--spacing-lg);
+
+  h1 {
+    font-size: 22px;
+    color: var(--color-text-primary);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include sm-up { font-size: 26px; }
+    @include md-up { font-size: $font-size-display; }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// CREATE BUTTON
+// ════════════════════════════════════════════════════════════
+.create-button {
+  @include button-base;
+  background: var(--color-primary);
+  color: #fff;
+  gap: var(--spacing-sm);
+  flex-shrink: 0;
+
+  .material-icons { font-size: 20px; }
+
+  // Icon-only on mobile — hide label text
+  .btn-label { display: none; }
+
+  @include sm-up {
+    .btn-label { display: inline; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--color-primary-dark, #1d4ed8); }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// SEARCH SECTION
+// ════════════════════════════════════════════════════════════
+.search-section {
+  margin-block-end: var(--spacing-lg);
+}
+
+// ════════════════════════════════════════════════════════════
+// CONTENT CARD
+// ════════════════════════════════════════════════════════════
+.content-card {
+  @include card;
+  padding: 0;
+}

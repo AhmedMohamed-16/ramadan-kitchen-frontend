@@ -1,0 +1,348 @@
+<!-- <div class="daily-report">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">التقرير اليومي</h1>
+      <p *ngIf="report()" class="report-date">{{ formatDate(report()!.date) }}</p>
+    </div>
+    <div class="header-actions">
+      <app-export-button [apiUrl]="exportUrl()" [filename]="exportFilename()" label="تصدير Excel"
+        tooltip="تصدير بيانات التقرير إلى ملف Excel" [showLabel]="false" [showIcon]="true"></app-export-button>
+      <button *ngIf="isAdmin()" class="btn-run" (click)="onRunReport()" [disabled]="running()"
+        title="إعادة تشغيل التقرير">
+        <span *ngIf="!running()">⚙️ تشغيل</span>
+        <span *ngIf="running()">⟳</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="date-selector">
+    <label class="date-label" for="reportDate">التاريخ</label>
+    <input id="reportDate" type="date" class="date-input" [value]="selectedDate()" [max]="todayDate()"
+      (change)="onDateChange($any($event.target).value)" inputmode="none" autocomplete="off" dir="ltr" />
+  </div>
+
+  <div *ngIf="loading()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <ng-container *ngIf="!loading() && report()">
+
+    <div class="report-section">
+      <h2 class="section-title">💰 الملخص المالي</h2>
+      <div class="cards-grid">
+
+        <div class="stat-card stat-card--income">
+          <div class="stat-icon">📈</div>
+          <div class="stat-body">
+            <div class="stat-label">التبرعات</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.totalDonations) }} ج.م</div>
+            <div class="stat-meta">{{ report()!.financial.donationCount }} تبرع</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--expense">
+          <div class="stat-icon">📉</div>
+          <div class="stat-body">
+            <div class="stat-label">المصاريف</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.totalExpenses) }} ج.م</div>
+            <div class="stat-meta">{{ report()!.financial.expenseCount }} مصروف</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--balance" [ngClass]="getBalanceClass(report()!.financial.netBalance)">
+          <div class="stat-icon">💵</div>
+          <div class="stat-body">
+            <div class="stat-label">الرصيد الصافي</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.netBalance) }} ج.م</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="report-section">
+      <h2 class="section-title">🍽️ ملخص التوزيع</h2>
+      <div class="cards-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات المخططة</div>
+            <div class="stat-value">{{ report()!.distribution.plannedMeals }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--delivered">
+          <div class="stat-icon">✓</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات المسلّمة</div>
+            <div class="stat-value">{{ report()!.distribution.deliveredMeals }}</div>
+            <div class="stat-meta">{{ report()!.distribution.deliveredCount }} مستفيد</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--extra">
+          <div class="stat-icon">+</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات الإضافية</div>
+            <div class="stat-value">{{ report()!.distribution.extraMealsCount }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--total">
+          <div class="stat-icon">🍽️</div>
+          <div class="stat-body">
+            <div class="stat-label">إجمالي الوجبات المُقدّمة</div>
+            <div class="stat-value stat-value--large">
+              {{ report()!.distribution.totalMealsServed }}
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--absent">
+          <div class="stat-icon">✗</div>
+          <div class="stat-body">
+            <div class="stat-label">الغائبون</div>
+            <div class="stat-value">{{ report()!.distribution.absentCount }}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="report-section">
+      <h2 class="section-title">👥 المستفيدون المُخدَمون</h2>
+      <p class="section-subtitle">
+        إجمالي: {{ report()!.beneficiariesServed.totalCount }} مستفيد
+      </p>
+
+      <div class="tabs">
+        <button class="tab-btn" [class.tab-btn--active]="activeBeneficiaryTab() === 'scheduled'"
+          (click)="setBeneficiaryTab('scheduled')">
+          المجدولون ({{ report()!.beneficiariesServed.scheduled.length }})
+        </button>
+        <button class="tab-btn" [class.tab-btn--active]="activeBeneficiaryTab() === 'extra'"
+          (click)="setBeneficiaryTab('extra')">
+          الإضافيون ({{ report()!.beneficiariesServed.extra.length }})
+        </button>
+      </div>
+      <div class="beneficiaries-list" *ngIf="displayedBeneficiaries().length > 0">
+        <div class="beneficiary-item" *ngFor="let b of displayedBeneficiaries(); trackBy: trackById">
+          <div class="ben-info">
+            <span class="ben-name">{{ b.fullName }}</span>
+            <span class="ben-phone">{{ b.phone }}</span>
+          </div>
+          <div class="ben-meta">
+            <span class="ben-location">{{ b.location.name }}</span>
+            <span class="ben-meals">{{ b.mealsDelivered ?? b.mealsGiven ?? 0 }} وجبات</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="displayedBeneficiaries().length === 0" class="empty-hint">
+        لا يوجد مستفيدون في هذه الفئة
+      </div>
+
+    </div>
+
+  </ng-container>
+
+  <div *ngIf="!loading() && !report()" class="empty-state">
+    <span class="empty-icon">📊</span>
+    <p class="empty-msg">لا يوجد تقرير لهذا اليوم</p>
+  </div>
+
+</div> -->
+<!-- src/app/features/reports/daily-report/daily-report.component.html -->
+
+<div class="daily-report">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">التقرير اليومي</h1>
+      <p *ngIf="report()" class="report-date">{{ formatDate(report()!.date) }}</p>
+    </div>
+    <div class="header-actions">
+      <app-export-button [apiUrl]="exportUrl()" [filename]="exportFilename()" label="تصدير Excel" [showLabel]="false"
+        [showIcon]="true" />
+      <button *ngIf="isAdmin()" class="btn-run" (click)="onRunReport()" [disabled]="running()">
+        <span *ngIf="!running()">⚙️ تشغيل</span>
+        <span *ngIf="running()">⟳</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Date selector -->
+  <div class="date-selector">
+    <label class="date-label" for="reportDate">التاريخ</label>
+    <input id="reportDate" type="date" class="date-input" [value]="selectedDate()" [max]="todayDate()"
+      (change)="onDateChange($any($event.target).value)" inputmode="none" autocomplete="off" dir="ltr" />
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="loading-wrap">
+    <app-loading-spinner />
+  </div>
+
+  <ng-container *ngIf="!loading() && report()">
+
+    <!-- ══ SECTION 1: Financial ══ -->
+    <div class="report-section">
+      <h2 class="section-title">💰 الملخص المالي</h2>
+      <div class="cards-grid">
+
+        <div class="stat-card stat-card--income">
+          <div class="stat-icon">📈</div>
+          <div class="stat-body">
+            <div class="stat-label">التبرعات</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.totalDonations) }} ج.م</div>
+            <div class="stat-meta">{{ report()!.financial.donationCount }} تبرع</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--expense">
+          <div class="stat-icon">📉</div>
+          <div class="stat-body">
+            <div class="stat-label">المصاريف</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.totalExpenses) }} ج.م</div>
+            <div class="stat-meta">{{ report()!.financial.expenseCount }} مصروف</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--balance" [ngClass]="getBalanceClass(report()!.financial.netBalance)">
+          <div class="stat-icon">💵</div>
+          <div class="stat-body">
+            <div class="stat-label">الرصيد الصافي</div>
+            <div class="stat-value">{{ formatAmount(report()!.financial.netBalance) }} ج.م</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 2: Kitchen Distribution ══ (كان distribution) -->
+    <div class="report-section">
+      <h2 class="section-title">🍽️ توزيع المطبخ</h2>
+      <div class="cards-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات المخططة</div>
+            <div class="stat-value">{{ report()!.kitchen.plannedMeals }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--delivered">
+          <div class="stat-icon">✓</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات المسلّمة</div>
+            <div class="stat-value">{{ report()!.kitchen.deliveredMeals }}</div>
+            <div class="stat-meta">{{ report()!.kitchen.deliveredCount }} مستفيد</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--absent">
+          <div class="stat-icon">✗</div>
+          <div class="stat-body">
+            <div class="stat-label">الغائبون</div>
+            <div class="stat-value">{{ report()!.kitchen.absentCount }}</div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--extra">
+          <div class="stat-icon">+</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات الإضافية</div>
+            <div class="stat-value">{{ report()!.kitchen.extraMealsCount }}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 3: Home Distribution ══ (جديد) -->
+    <div class="report-section">
+      <h2 class="section-title">🏠 وجبات البيوت</h2>
+      <div class="cards-grid">
+
+        <div class="stat-card stat-card--delivered">
+          <div class="stat-icon">🏠</div>
+          <div class="stat-body">
+            <div class="stat-label">الوجبات المسلّمة</div>
+            <div class="stat-value">{{ report()!.home.deliveredMeals }}</div>
+            <div class="stat-meta">{{ report()!.home.deliveredCount }} أسرة</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ SECTION 4: Grand Total ══ (جديد) -->
+    <div class="report-section">
+      <div class="stat-card stat-card--total grand-total-card">
+        <div class="stat-icon">🍽️</div>
+        <div class="stat-body">
+          <div class="stat-label">إجمالي الوجبات المُقدّمة (مطبخ + بيوت)</div>
+          <div class="stat-value stat-value--large">
+            {{ report()!.grandTotal.totalMealsServed }}
+          </div>
+          <div class="stat-meta">
+            {{ report()!.grandTotal.totalBeneficiariesServed }} مستفيد
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 5: Beneficiaries Served ══ -->
+    <div class="report-section">
+      <h2 class="section-title">👥 المستفيدون المُخدَمون</h2>
+      <p class="section-subtitle">إجمالي: {{ report()!.beneficiariesServed.totalCount }} مستفيد</p>
+
+      <!-- Tabs: kitchen / extra -->
+      <div class="tabs">
+        <button class="tab-btn" [class.tab-btn--active]="activeBeneficiaryTab() === 'kitchen'"
+          (click)="setBeneficiaryTab('kitchen')">
+          المطبخ ({{ report()!.beneficiariesServed.kitchen.length }})
+        </button>
+        <button class="tab-btn" [class.tab-btn--active]="activeBeneficiaryTab() === 'home'"
+          (click)="setBeneficiaryTab('home')">
+          المنازل ({{ report()!.beneficiariesServed.home.length }})
+        </button>
+        <button class="tab-btn" [class.tab-btn--active]="activeBeneficiaryTab() === 'extra'"
+          (click)="setBeneficiaryTab('extra')">
+          الإضافيون ({{ report()!.beneficiariesServed.extra.length }})
+        </button>
+      </div>
+
+      <div class="beneficiaries-list" *ngIf="displayedBeneficiaries().length > 0">
+        <div class="beneficiary-item" *ngFor="let b of displayedBeneficiaries(); trackBy: trackById">
+          <div class="ben-info">
+            <span class="ben-name">
+              {{ b.fullName }}
+              <span *ngIf="b.nickName" class="ben-nick">({{ b.nickName }})</span>
+            </span>
+            <span class="ben-phone">{{ b.phone }}</span>
+          </div>
+          <div class="ben-meta">
+            <span class="ben-location">{{ b.location.name }}</span>
+            <span class="ben-meals">{{ b.mealsDelivered ?? b.mealsGiven ?? 0 }} وجبات</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="displayedBeneficiaries().length === 0" class="empty-hint">
+        لا يوجد مستفيدون في هذه الفئة
+      </div>
+
+    </div>
+
+  </ng-container>
+
+  <!-- Empty -->
+  <div *ngIf="!loading() && !report()" class="empty-state">
+    <span class="empty-icon">📊</span>
+    <p class="empty-msg">لا يوجد تقرير لهذا اليوم</p>
+  </div>
+
+</div>
